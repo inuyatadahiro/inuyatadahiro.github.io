@@ -1065,7 +1065,7 @@
       const br = bk.querySelector('.b3d__spine').getBoundingClientRect();
       let rzDeg = 9;
       for (let i = 0; i < 4; i++) rzDeg = Math.asin(Math.max(0, (br.width - 34 * Math.cos(rzDeg * Math.PI / 180)) / 312)) * 180 / Math.PI;
-      const k = 1700 / (1700 - 106);
+      const k = 1700 / (1700 - 140);
       const cx0 = br.left + br.width / 2, cy0 = br.top + br.height / 2;
       const rect = { left: cx0 + 18 - 17 * k, top: cy0 - 156 * k,
                       width: 34 * k, height: 312 * k, rzDeg };
@@ -1150,7 +1150,7 @@
     const sr = bk.querySelector('.b3d__spine').getBoundingClientRect();
     let rzDeg = 9;
     for (let i = 0; i < 4; i++) rzDeg = Math.asin(Math.max(0, (sr.width - 34 * Math.cos(rzDeg * Math.PI / 180)) / 312)) * 180 / Math.PI;
-    const k = 1700 / (1700 - 106);
+    const k = 1700 / (1700 - 140);
     const cx0 = sr.left + sr.width / 2, cy0 = sr.top + sr.height / 2;
     const cx = cx0 + 7, cy = cy0, a = -rzDeg * Math.PI / 180;  // CSS 视觉中心校准 +7
     const cssPts = [[-17 * k, -156 * k], [17 * k, -156 * k], [17 * k, 156 * k], [-17 * k, 156 * k]]
