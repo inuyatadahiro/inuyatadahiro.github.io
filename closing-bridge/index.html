@@ -1129,7 +1129,7 @@
 
   // 调试挂载：红框=CSS 书脊面实测，绿框=3D 书脊面投影，数值实时对比
   const dbg = document.createElement('canvas');
-  dbg.style.cssText = 'position:fixed;inset:0;z-index:400;pointer-events:none';
+  dbg.style.cssText = 'position:fixed;inset:0;z-index:400;pointer-events:none;transform:translateX(-10px)';
   document.body.appendChild(dbg);
   const dbgText = document.createElement('pre');
   dbgText.style.cssText = 'position:fixed;left:8px;top:8px;z-index:401;margin:0;padding:6px 8px;'
