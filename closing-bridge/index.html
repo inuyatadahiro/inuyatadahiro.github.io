@@ -1048,6 +1048,7 @@
 <div class="host-dock">
   <button type="button" id="hostClose">合上书，回书架</button>
   <button type="button" id="hostReset">重新阅读</button>
+  <button type="button" id="hostFreeze">定格交接帧</button>
 </div>
 
 <script>
@@ -1123,6 +1124,56 @@
       + `bkRect=${Math.round(br.left)},${Math.round(br.top)},${Math.round(br.width)}x${Math.round(br.height)} `
       + `scrim=${scrim.style.opacity || '-'} wrap=${wrap.className}`;
   }, 1000);
+
+  // 调试挂载：红框=CSS 书脊面实测，绿框=3D 书脊面投影，数值实时对比
+  const dbg = document.createElement('canvas');
+  dbg.style.cssText = 'position:fixed;inset:0;z-index:400;pointer-events:none';
+  document.body.appendChild(dbg);
+  const dbgText = document.createElement('pre');
+  dbgText.style.cssText = 'position:fixed;left:8px;top:8px;z-index:401;margin:0;padding:6px 8px;'
+    + 'background:rgba(20,18,12,.82);color:#f5f0e4;font:11px/1.5 monospace;border-radius:6px;pointer-events:none';
+  document.body.appendChild(dbgText);
+  const poly = (ctx, pts, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath(); ctx.stroke();
+  };
+  const angOf = (top, bot) => Math.atan2(bot[0] - top[0], bot[1] - top[1]) * 180 / Math.PI;
+  (function dbgLoop() {
+    requestAnimationFrame(dbgLoop);
+    const W2 = innerWidth, H2 = innerHeight;
+    if (dbg.width !== W2) { dbg.width = W2; dbg.height = H2; }
+    const ctx = dbg.getContext('2d');
+    ctx.clearRect(0, 0, W2, H2);
+    const sr = bk.querySelector('.b3d__spine').getBoundingClientRect();
+    let rzDeg = 9;
+    for (let i = 0; i < 4; i++) rzDeg = Math.asin(Math.max(0, (sr.width - 34 * Math.cos(rzDeg * Math.PI / 180)) / 312)) * 180 / Math.PI;
+    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2, a = rzDeg * Math.PI / 180;
+    const cssPts = [[-17, -156], [17, -156], [17, 156], [-17, 156]]
+      .map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
+    poly(ctx, cssPts, '#e33');
+    let line3d = '3D: (模块未就绪)';
+    if (window.closingBridge && window.closingBridge.debugSpine) {
+      const pts = window.closingBridge.debugSpine();
+      poly(ctx, pts, '#2c2');
+      const tc = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+      const bc = [(pts[2][0] + pts[3][0]) / 2, (pts[2][1] + pts[3][1]) / 2];
+      const mc = [(tc[0] + bc[0]) / 2, (tc[1] + bc[1]) / 2];
+      const len = Math.hypot(bc[0] - tc[0], bc[1] - tc[1]);
+      const wid = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+      line3d = `3D  中心 ${mc[0].toFixed(1)},${mc[1].toFixed(1)} 倾角 ${angOf(tc, bc).toFixed(2)}° 高 ${len.toFixed(1)} 宽 ${wid.toFixed(1)}
+`
+        + `差  dx ${(mc[0] - cx).toFixed(1)} dy ${(mc[1] - cy).toFixed(1)} d倾 ${(angOf(tc, bc) - rzDeg).toFixed(2)}° d高 ${(len - 312).toFixed(1)} d宽 ${(wid - 34).toFixed(1)}`;
+    }
+    dbgText.textContent = `CSS 中心 ${cx.toFixed(1)},${cy.toFixed(1)} 倾角 ${rzDeg.toFixed(2)}° 高 312 宽 34
+` + line3d;
+  })();
+  document.getElementById('hostFreeze').addEventListener('click', () => {
+    wrap.classList.remove('gone');
+    bk.style.opacity = '0.55';
+    scrim.style.opacity = '0'; panel.style.transform = '';
+    if (window.closingBridge) window.closingBridge.freezeEnd();
+  });
 
   window.addEventListener('book:shelved', () => {
     // 3D 书已插入书槽与 CSS 书重合：交叉淡化交接，不再展示抽出姿态
@@ -2168,6 +2219,21 @@
           zScale: (34 / 312) / (CLOSED_T / H) };  // 厚度对齐 CSS 书槽 34/312
         flightCurve.v3.copy(pos);
         flightCurve.v2.set(pos.x * 0.4, pos.y + 0.45, -2.45);
+      },
+      freezeEnd() {
+        state = 'shelved'; animTime = TL.end;
+        stage.classList.add('is-active');
+        applyTimeline(TL.end, 0);
+      },
+      debugSpine() {
+        bookRig.updateMatrixWorld();
+        const pts = [[-W/2, H/2, -CLOSED_T/2], [-W/2, H/2, CLOSED_T/2],
+                     [-W/2, -H/2, CLOSED_T/2], [-W/2, -H/2, -CLOSED_T/2]]
+          .map(([x, y, z]) => {
+            const v = new THREE.Vector3(x, y, z).applyMatrix4(bookRig.matrixWorld).project(camera);
+            return [(v.x + 1) / 2 * stage.clientWidth, (1 - v.y) / 2 * stage.clientHeight];
+          });
+        return pts;
       },
       reset() {
         resetSceneToReading();
