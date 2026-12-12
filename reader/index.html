@@ -2137,7 +2137,7 @@
       const now = ms / 1000;
       const dt = lastMs ? clamp(now - lastMs, 0, 0.05) : 0.016;
       lastMs = now;
-      if (window.__flip && window.__flip.active) { applyTimeline(TL.fadeB, now); setPageProgress(sheets[0], window.__flip.p, 0, 0, 1); renderer.render(scene, camera); return; }
+      if (window.__flip && window.__flip.active) { applyTimeline(TL.fadeB, now); setPageProgress(sheets[0], window.__flip.p, 0, 0, 1); camera.position.set(isMobile() ? 0 : -W/2, 0, (H/2)/TAN); camera.lookAt(isMobile() ? 0 : -W/2, 0, 0); renderer.render(scene, camera); return; }
       if (state === 'reading') return;
 
       if (state === 'playing') {
@@ -2241,12 +2241,14 @@
         const t = new THREE.Texture(frontCanvas); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
         sheets[0].frontMesh.material.map = t; sheets[0].frontMesh.material.needsUpdate = true;
         sheets[0].last = -1;
-        stage.classList.add('is-active');
+        stage.classList.add('is-active'); stage.style.background = '#f5f0e4';
+        document.querySelector('.drawer').style.visibility = 'hidden';
         readerLayer.style.opacity = '0';
         window.__flip = { active: true, p: p0 };
       },
       flipTo(p) { if (window.__flip) window.__flip.p = p; },
-      endFlip() { window.__flip = null; stage.classList.remove('is-active');
+      endFlip() { window.__flip = null; stage.classList.remove('is-active'); stage.style.background = '';
+        document.querySelector('.drawer').style.visibility = '';
         readerLayer.style.opacity = ''; sheets[0].frontMesh.material.map = tex.leafPlain;
         sheets[0].frontMesh.material.needsUpdate = true; buildRightTextureFromDOM(); },
       setSpineImage(uri) {
@@ -2408,6 +2410,7 @@
   const doOpen = () => { openBtn.style.display = 'none'; document.getElementById('hostReset').click(); setTimeout(paginate, 350); };
   openBtn.addEventListener('click', doOpen);
   document.querySelector('.bk[data-id="x-1"]').addEventListener('click', doOpen);
+  document.getElementById('closeBtn').addEventListener('click', () => document.getElementById('hostClose').click());
   document.getElementById('hostClose').addEventListener('click', () => {
     setTimeout(() => { openBtn.style.display = ''; }, 6000);
   });
