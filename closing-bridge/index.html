@@ -1148,7 +1148,7 @@
     const sr = bk.querySelector('.b3d__spine').getBoundingClientRect();
     let rzDeg = 9;
     for (let i = 0; i < 4; i++) rzDeg = Math.asin(Math.max(0, (sr.width - 34 * Math.cos(rzDeg * Math.PI / 180)) / 312)) * 180 / Math.PI;
-    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2, a = rzDeg * Math.PI / 180;
+    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2, a = -rzDeg * Math.PI / 180;
     const cssPts = [[-17, -156], [17, -156], [17, 156], [-17, 156]]
       .map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
     poly(ctx, cssPts, '#e33');
