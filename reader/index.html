@@ -2137,6 +2137,7 @@
       const now = ms / 1000;
       const dt = lastMs ? clamp(now - lastMs, 0, 0.05) : 0.016;
       lastMs = now;
+      if (window.__flip && window.__flip.active) { applyTimeline(TL.fadeB, now); setPageProgress(sheets[0], window.__flip.p, 0, 0, 1); renderer.render(scene, camera); return; }
       if (state === 'reading') return;
 
       if (state === 'playing') {
@@ -2232,6 +2233,22 @@
         resetSceneToReading();
         buildRightTextureFromDOM();
       },
+      capturePage() { buildRightTextureFromDOM(); const c = document.createElement('canvas');
+        c.width = tex.rightText.image.width; c.height = tex.rightText.image.height;
+        c.getContext('2d').drawImage(tex.rightText.image, 0, 0); return c; },
+      startFlip(frontCanvas, underCanvas, p0) {
+        tex.rightText.image = underCanvas; tex.rightText.needsUpdate = true;
+        const t = new THREE.Texture(frontCanvas); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+        sheets[0].frontMesh.material.map = t; sheets[0].frontMesh.material.needsUpdate = true;
+        sheets[0].last = -1;
+        stage.classList.add('is-active');
+        readerLayer.style.opacity = '0';
+        window.__flip = { active: true, p: p0 };
+      },
+      flipTo(p) { if (window.__flip) window.__flip.p = p; },
+      endFlip() { window.__flip = null; stage.classList.remove('is-active');
+        readerLayer.style.opacity = ''; sheets[0].frontMesh.material.map = tex.leafPlain;
+        sheets[0].frontMesh.material.needsUpdate = true; buildRightTextureFromDOM(); },
       setSpineImage(uri) {
         const img = new Image();
         img.onload = () => {
