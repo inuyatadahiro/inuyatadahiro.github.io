@@ -2155,7 +2155,8 @@
         const pos = camera.position.clone().add(dirV.multiplyScalar(tHit));
         const dist = camera.position.distanceTo(pos);
         const scale = rect.height * 2 * dist * TAN / (stage.clientHeight * H);
-        bridgeTarget = { pos, scale, ry: Math.PI * 0.5, rz: THREE.MathUtils.degToRad(9),
+        const toCam = camera.position.clone().sub(pos);
+        bridgeTarget = { pos, scale, ry: Math.atan2(toCam.z, -toCam.x), rz: THREE.MathUtils.degToRad(9),
           zScale: (34 / 312) / (CLOSED_T / H) };  // 厚度对齐 CSS 书槽 34/312
         flightCurve.v3.copy(pos);
         flightCurve.v2.set(pos.x * 0.4, pos.y + 0.45, -2.45);
