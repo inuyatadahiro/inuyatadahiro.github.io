@@ -2331,9 +2331,26 @@
       });
     }, 270);
   }
-  document.querySelector('.bk[data-id="x-1"]').addEventListener('click', () => {
-    document.getElementById('hostReset').click();
+  const openBtn = document.createElement('button');
+  openBtn.textContent = '打开《奥之细道》';
+  openBtn.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:500;'
+    + 'padding:12px 26px;border-radius:999px;border:1px solid #cbbfa5;background:#f5f0e4;color:#1c1b15;font-size:15px';
+  document.body.appendChild(openBtn);
+  const doOpen = () => { openBtn.style.display = 'none'; document.getElementById('hostReset').click(); };
+  openBtn.addEventListener('click', doOpen);
+  document.querySelector('.bk[data-id="x-1"]').addEventListener('click', doOpen);
+  document.getElementById('hostClose').addEventListener('click', () => {
+    setTimeout(() => { openBtn.style.display = ''; }, 6000);
   });
+  const mkNav = (label, side, dir) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'position:fixed;' + side + ':14px;bottom:96px;z-index:500;width:52px;height:52px;'
+      + 'border-radius:50%;border:1px solid #cbbfa5;background:rgba(245,240,228,.9);color:#1c1b15;font-size:20px';
+    b.addEventListener('click', (e) => { e.stopPropagation(); flip(dir); });
+    document.body.appendChild(b);
+  };
+  mkNav('‹', 'left', -1); mkNav('›', 'right', 1);
   document.getElementById('readerLayer').addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
     flip(e.clientX > innerWidth / 2 ? 1 : -1);
