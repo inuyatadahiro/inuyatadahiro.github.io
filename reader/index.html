@@ -2362,7 +2362,7 @@ document.body.appendChild(openBtn);
 openBtn.addEventListener('click', () => {
   openBtn.style.display = 'none';
   document.getElementById('flipWrap').classList.add('on');
-  document.getElementById('flipClose').style.display = '';
+  document.getElementById('flipClose').style.display = 'block';
   paginate();
 });
 document.getElementById('flipClose').addEventListener('click', () => {
@@ -2380,5 +2380,8 @@ document.getElementById('flipClose').addEventListener('click', () => {
 document.querySelector('.host-dock').style.display='none';
 setTimeout(() => { document.querySelectorAll('.bk').forEach(el => el.style.opacity = '1'); }, 900);
 </script>
-</body>
+<script>
+let __bkT=setInterval(()=>{document.querySelectorAll('.bk').forEach(el=>el.style.opacity='1')},300);
+setTimeout(()=>clearInterval(__bkT),4000);
+</script></body>
 </html>
