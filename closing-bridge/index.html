@@ -2153,10 +2153,16 @@
         const dirV = ndc.sub(camera.position).normalize();
         const tHit = (SHELF_POS.z - camera.position.z) / dirV.z;
         const pos = camera.position.clone().add(dirV.multiplyScalar(tHit));
-        const dist = camera.position.distanceTo(pos);
-        const scale = rect.height * 2 * dist * TAN / (stage.clientHeight * H);
+        const fwd = lookEnd.clone().sub(camEnd).normalize();
+        const depth = pos.clone().sub(camera.position).dot(fwd);
+        const scale = rect.height * 2 * depth * TAN / (stage.clientHeight * H);
         const toCam = camera.position.clone().sub(pos);
-        bridgeTarget = { pos, scale, ry: Math.atan2(toCam.z, -toCam.x), rz: THREE.MathUtils.degToRad(9),
+        const ry = Math.atan2(toCam.z, -toCam.x);
+        const rz = THREE.MathUtils.degToRad(9);
+        const spineOff = new THREE.Vector3(-W / 2 * scale, 0, 0)
+          .applyEuler(new THREE.Euler(0, ry, rz, 'ZYX'));
+        pos.sub(spineOff);
+        bridgeTarget = { pos, scale, ry, rz,
           zScale: (34 / 312) / (CLOSED_T / H) };  // 厚度对齐 CSS 书槽 34/312
         flightCurve.v3.copy(pos);
         flightCurve.v2.set(pos.x * 0.4, pos.y + 0.45, -2.45);
