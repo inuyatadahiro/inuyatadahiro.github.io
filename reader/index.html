@@ -2321,24 +2321,17 @@ function buildFlip() {
     + pg.paras.map(p => '<p' + (/^[“「]/.test(p) ? ' class="dlg"' : '') + '>' + p + '</p>').join('')
     + '<div class="foot"><span>幕间物语</span><span>' + (i + 1) + ' / ' + pages.length + '</span></div>';
   book.innerHTML = pages.map((pg, i) =>
-    '<div class="pg">' + pageHTML(pg, i) + '</div>'
-    + '<div class="pg back"><div class="inner">' + pageHTML(pg, i) + '</div></div>'
-  ).join('');
+    '<div class="pg">' + pageHTML(pg, i) + '</div>').join('');
   if (flip) flip.destroy();
   flip = new St.PageFlip(book, {
     width: innerWidth, height: innerHeight, size: 'stretch',
     minWidth: 300, maxWidth: 1200, minHeight: 400, maxHeight: 2000,
     usePortrait: true, showCover: false, mobileScrollSupport: false,
     flippingTime: 650, maxShadowOpacity: 0.22, drawShadow: true,
-    startPage: Math.min(pageIdx, pages.length - 1) * 2,
+    startPage: Math.min(pageIdx, pages.length - 1),
   });
   flip.loadFromHTML(book.querySelectorAll('.pg'));
-  flip.on('flip', (e) => {
-    if (e.data % 2 === 1) { // 落在页背：自动续翻到正文
-      const dir = e.data > pageIdx * 2 ? 1 : -1;
-      setTimeout(() => { if (dir > 0) flip.flipNext('bottom'); else flip.flipPrev('bottom'); }, 60);
-    } else pageIdx = e.data / 2;
-  });
+  flip.on('flip', (e) => { pageIdx = e.data; });
 }
 const openBtn = document.createElement('button');
 openBtn.textContent = '打开《奥之细道》';
