@@ -2350,10 +2350,15 @@
   let drag = null;
   const layer = document.getElementById('readerLayer');
   layer.style.touchAction = 'none';
-  layer.addEventListener('pointerdown', (e) => {
+  const ts = document.createElement('style');
+  ts.textContent = '#readerLayer, #readerLayer * { touch-action: none !important; }';
+  document.head.appendChild(ts);
+  document.addEventListener('pointerdown', (e) => {
+    if (document.getElementById('closingWrap').classList.contains('gone')) return;
+    if (e.target.closest('button')) return;
     drag = { x0: e.clientX, t0: performance.now(), ctx: null, p: 0 };
   });
-  layer.addEventListener('pointermove', (e) => {
+  document.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x0;
     if (!drag.ctx && Math.abs(dx) > 10) {
@@ -2376,8 +2381,8 @@
     }
     drag = null;
   };
-  layer.addEventListener('pointerup', endDrag);
-  layer.addEventListener('pointercancel', endDrag);
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
   const openBtn = document.createElement('button');
   openBtn.textContent = '打开《奥之细道》';
   openBtn.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:500;'
