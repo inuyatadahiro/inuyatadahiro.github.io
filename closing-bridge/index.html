@@ -1096,7 +1096,9 @@
         });
         const height = hi - lo, width = phi - plo;
         const rzDeg = Math.atan2(ax, ay) * 180 / Math.PI;
-        rect = { left: mx - width / 2, top: my - height / 2, width, height, rzDeg };
+        // 截图实测校准：命中扫描中心与画面中心差约 (17,5)，3D 落点视觉再差约 (-7,0)；
+        // 净修正落点中心 (+10,-5)，角度/尺寸扫描值已正确，不动。
+        rect = { left: mx + 10 - width / 2, top: my - 5 - height / 2, width, height, rzDeg };
       } else {
         const br = spineEl.getBoundingClientRect();
         rect = { left: br.left, top: br.top, width: 34, height: 312, rzDeg: 9 };
