@@ -2365,6 +2365,11 @@
   }
   function flip(dir) { const ctx = beginFlip(dir); if (ctx) finishFlip(ctx, true); }
   let drag = null;
+  const dbg = document.createElement('div');
+  dbg.style.cssText='position:fixed;top:8px;left:8px;z-index:999;background:#fff;color:#c00;font-size:12px;padding:4px 8px;max-width:90vw';
+  dbg.textContent='dbg ready flipAPI=' + !!(window.closingBridge && window.closingBridge.capturePage);
+  document.body.appendChild(dbg);
+  addEventListener('error', e=>{ dbg.textContent='ERR '+e.message; });
   const layer = document.getElementById('readerLayer');
   layer.style.touchAction = 'none';
   const ts = document.createElement('style');
@@ -2374,6 +2379,7 @@
     if (document.getElementById('closingWrap').classList.contains('gone')) return;
     if (e.target.closest('button')) return;
     drag = { x0: e.clientX, t0: performance.now(), ctx: null, p: 0 };
+    dbg.textContent='down '+Math.round(e.clientX)+' pages='+pages.length;
   });
   document.addEventListener('pointermove', (e) => {
     if (!drag) return;
