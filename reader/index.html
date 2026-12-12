@@ -2331,6 +2331,9 @@
       });
     }, 270);
   }
+  document.querySelector('.bk[data-id="x-1"]').addEventListener('click', () => {
+    document.getElementById('hostReset').click();
+  });
   document.getElementById('readerLayer').addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
     flip(e.clientX > innerWidth / 2 ? 1 : -1);
