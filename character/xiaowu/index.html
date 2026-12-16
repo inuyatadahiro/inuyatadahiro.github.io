@@ -443,7 +443,7 @@ function renderHero(){
   $("#ckana").textContent = c.kana;
   $("#epithet").innerHTML = "<s>"+c.epithet+"</s>";
   $("#cquote").textContent = "「" + c.quote + "」";
-  $("#ghost").textContent = "暂无";
+  $("#ghost").textContent = "小武";
   $("#seal").textContent = "";
   $("#facts").innerHTML = c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   const p = $("#portrait");
