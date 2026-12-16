@@ -413,18 +413,18 @@ const CHARACTER = {
   ],
   likes: {
     "喜欢":["安静的环境","浅井纳言的诗集"],
-    "讨厌":["狗","知道自己的黑历史的人","吵闹","不和谐"],
+    "讨厌":["狗","知道自己的黑历史的人（指武小太郎）","吵闹","不和谐（其实是强迫症）"],
     "爱好":["阅读","逻辑难题"]
   },
-  bio: ["小武的玩伴，被菅旬收养长大，从小在将军府生活。性格得体、大方，略有腹黑。"]
+  bio: ["忠孝的玩伴，被菅旬收养长大，从小在将军府生活。性格得体、大方，略有腹黑。"]
 };
 
 /* 词条库：以后在这里登记。rank 取 E / C / B / A / A+ / A++ / EX */
 const TERMS = {
-  maheshvara:{name:"摩醯首罗天的恩宠", rank:"EX", kind:"天赋", desc:"不容易受到敌人的攻击。", effects:[["闪避率","+4%"]]},
-  mahakala:{name:"大时大黑摩诃迦罗尊", rank:"EX", kind:"天赋", desc:"元素伤害同时判定为物理伤害。", effects:[]},
-  cautious:{name:"谨慎", rank:"A+", kind:"天赋", desc:"攻击时不容易落空。", effects:[["命中率","+10%"]]},
-  strategist:{name:"战略家", rank:"A", kind:"天赋", desc:"移动与攻击速度提升。", effects:[["移动速度","+10%"],["攻击速度","+10%"]]},
+  maheshvara:{name:"摩醯首罗天的恩宠EX", rank:"EX", kind:"天赋", desc:"不容易受到敌人的攻击。", effects:[["闪避率","+4%"]]},
+  mahakala:{name:"大时大黑摩诃迦罗尊EX", rank:"EX", kind:"天赋", desc:"元素伤害同时判定为物理伤害。", effects:[]},
+  cautious:{name:"谨慎A+", rank:"A+", kind:"天赋", desc:"攻击时不容易落空。", effects:[["命中率","+10%"]]},
+  strategist:{name:"战略家A", rank:"A", kind:"天赋", desc:"移动与攻击速度提升。", effects:[["移动速度","+10%"],["攻击速度","+10%"]]},
   unlucky:{name:"幸运E！！！", rank:"E", kind:"天赋", desc:"幸运下降，负面效果持续更久。", effects:[["幸运","-10"]]}
 };
 
@@ -444,7 +444,7 @@ function renderHero(){
   $("#epithet").innerHTML = "<s>"+c.epithet+"</s>";
   $("#cquote").textContent = "「" + c.quote + "」";
   $("#ghost").textContent = "小武";
-  $("#seal").textContent = "";
+  $("#seal").textContent = c.seal || "";
   $("#facts").innerHTML = c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   const p = $("#portrait");
   const pw = $("#portraitWrap");
@@ -475,16 +475,12 @@ function renderHero(){
 
 function termBtn(key){
   const t = TERMS[key];
-  if(!t) return `<button class="term" type="button" data-term="${esc(key)}" data-rank="E"><span class="rk">E</span><span class="nm">${esc(key)}</span></button>`;
-  return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${t.rank}"><span class="rk">${esc(t.rank)}</span><span class="nm">${esc(t.name)}</span></button>`;
+  if(!t) return `<button class="term" type="button" data-term="${esc(key)}"><span class="nm">${esc(key)}</span></button>`;
+  return `<button class="term" type="button" data-term="${esc(key)}"><span class="nm">${esc(t.name)}</span></button>`;
 }
 function renderPassives(){
   $("#passives").innerHTML = CHARACTER.passives.map(p=>`<div class="prow">${termBtn(p.term)}<p>${esc(p.note||"")}</p></div>`).join("");
-  const colors = {E:"--r-E",C:"--r-C",B:"--r-B",A:"--r-A","A+":"--r-Ap","A++":"--r-App"};
-  $("#legend").innerHTML = "等级 " + RANKS.map((r,i)=>{
-    const st = r==="EX" ? 'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"' : `style="--c:var(${colors[r]})"`;
-    return `<i ${st}>${r}</i>` + (i<RANKS.length-1?'<span class="sep">&lt;</span>':"");
-  }).join("");
+  $("#legend").remove();
 }
 function renderSkills(){
   $("#skills").innerHTML = CHARACTER.skills.map(s=>`
@@ -548,11 +544,9 @@ function drawHex(){
 const tip = $("#tip");
 function showTip(el){
   const key = el.dataset.term, t = TERMS[key];
-  const rank = t ? t.rank : "E";
-  const colorVar = {E:"--r-E",C:"--r-C",B:"--r-B",A:"--r-A","A+":"--r-Ap","A++":"--r-App",EX:"--gold"}[rank];
-  tip.style.setProperty("--c",`var(${colorVar})`);
+  tip.style.setProperty("--c","var(--accent)");
   tip.innerHTML = t ? `
-    <div class="th"><b>${esc(t.name)}</b><span class="rk" ${rank==="EX"?'style="background:linear-gradient(100deg,#D9A23A,#E0476F,#7A58DB,#2FB3BB)"':""}>${esc(rank)}</span><span class="kind">${esc(t.kind||"")}</span></div>
+    <div class="th"><b>${esc(t.name)}</b><span class="kind">${esc(t.kind||"")}</span></div>
     <p>${esc(t.desc||"")}</p>
     ${t.effects&&t.effects.length?`<ul>${t.effects.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("")}</ul>`:""}`
     : `<div class="th"><b>${esc(key)}</b></div><p class="none">这个词条还没有登记。</p>`;
