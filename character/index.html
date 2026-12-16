@@ -330,7 +330,7 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible}
 @media (prefers-reduced-motion:reduce){
   .portrait-chroma-1,.portrait-chroma-2,.portrait-scatter img,.el-notch-bl,.el-notch-tr,.el-embers-out i{animation:none}
 }
-</style></head>
+</style><style>.portrait{position:relative}.artist-credit{position:absolute;right:10px;bottom:10px;z-index:20;font-size:11px;line-height:1.5;text-align:right;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}.artist-credit a{color:#ffd9c9;text-decoration:none}</style></head>
 <body>
 
 
@@ -580,5 +580,5 @@ renderHero(); renderPassives(); renderSkills(); renderLikes();
 buildHex(); drawHex();
 </script>
 
-</body>
+<script>document.querySelector(".portrait")?.insertAdjacentHTML("beforeend",`<div class="artist-credit">画师：七宝（贪吃的七宝酱）<br><a href="https://b23.tv/cuF1VZK" target="_blank" rel="noopener">@ https://b23.tv/cuF1VZK</a></div>`)</script></body>
 </html>
