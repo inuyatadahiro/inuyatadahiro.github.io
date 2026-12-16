@@ -92,25 +92,15 @@ button{font:inherit;color:inherit}
 .panel h3{margin:0 0 2px;font-size:16px;font-weight:700}
 .panel .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
 .hexbox{display:flex;justify-content:center}
-svg.hex{width:100%;max-width:470px;height:auto;overflow:visible;touch-action:none}
+svg.hex{width:100%;max-width:470px;height:auto;overflow:visible}
 .hex .ring{fill:none;stroke:var(--line);stroke-width:1}
 .hex .axis{stroke:var(--line);stroke-width:1}
 .hex .shape{fill:var(--hex-fill);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
-.hex .dot{fill:var(--surface);stroke:var(--accent);stroke-width:3;cursor:grab}
-.hex .dot:hover,.hex .dot.drag{fill:var(--accent)}
+.hex .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
 .hex .lab{font-family:var(--font-body);font-size:14px;font-weight:700;fill:var(--ink)}
 .hex .val{font-family:var(--font-display);font-size:13px;font-weight:900;fill:var(--gold)}
-.hex .tick{font-size:9px;fill:var(--muted)}
 .hex .core{font-family:var(--font-display);font-weight:900;font-size:30px;fill:var(--accent);text-anchor:middle}
 .hex .core-s{font-size:10px;fill:var(--muted);text-anchor:middle}
-.editbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.btn{background:transparent;border:1px solid var(--line);padding:6px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
-.editor label{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:13px}
-.editor input[type=range]{width:100%;accent-color:var(--accent);min-width:0}
-.editor input[type=number]{width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);padding:3px 4px;font:inherit;font-size:13px}
 
 /* 词条 */
 .passives{display:flex;flex-direction:column;gap:14px}
@@ -184,13 +174,22 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible;touch-action:non
   .card{padding:22px 20px}
   .facts{grid-template-columns:minmax(0,1fr)}
   .likes{grid-template-columns:minmax(0,1fr)}
-  .editor{grid-template-columns:minmax(0,1fr)}
   .portrait .ghost{font-size:90px}
 }
 @media (prefers-reduced-motion:reduce){.term[data-rank="EX"] .rk{animation:none}#tip{transition:none}}
 </style>
 <style>body{margin:0}</style>
-<style>.portrait-wrap,.portrait{position:relative}.fire-glow{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(60% 45% at 0% 100%,rgba(255,60,20,.45),transparent 70%),radial-gradient(55% 40% at 100% 0%,rgba(255,90,30,.4),transparent 70%);mix-blend-mode:screen}</style><style>.portrait::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(65% 50% at 0% 100%,rgba(255,55,15,.55),transparent 70%),radial-gradient(60% 45% at 100% 0%,rgba(255,70,20,.85),transparent 70%);mix-blend-mode:screen}</style><style>.portrait::before{content:"";position:absolute;inset:-20%;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 62%,rgba(255,60,20,.75) 72%,rgba(255,140,60,.9) 76%,transparent 86%),linear-gradient(115deg,rgba(255,60,20,.8) 8%,rgba(255,140,60,.9) 14%,transparent 30%);mix-blend-mode:screen;filter:blur(6px)}</style></head>
+<style>
+.portrait{position:relative}
+.portrait .fire-glow{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen;
+ background:
+  radial-gradient(62% 48% at 0% 100%,rgba(255,64,24,.55),rgba(255,64,24,0) 70%),
+  radial-gradient(58% 44% at 100% 0%,rgba(255,120,40,.75),rgba(255,120,40,0) 72%)}
+.portrait .fire-glow::before{content:"";position:absolute;inset:-25%;pointer-events:none;filter:blur(5px);
+ background:
+  linear-gradient(118deg,transparent 58%,rgba(255,150,70,.55) 66%,rgba(255,226,190,.95) 70%,rgba(255,120,50,.55) 74%,transparent 82%),
+  linear-gradient(118deg,transparent 4%,rgba(255,120,50,.6) 10%,rgba(255,214,170,.9) 14%,rgba(255,90,30,.5) 18%,transparent 27%)}
+</style></head>
 <body>
 
 
@@ -219,16 +218,10 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible;touch-action:non
         <h3>能力值</h3>
         
         <div class="hexbox"><svg class="hex" id="hex" viewBox="-40 30 480 350" role="img" aria-label="六边形能力图"></svg></div>
-        <div class="editbar">
-          
-          
-          <span id="copyMsg" class="sub" style="margin:0;align-self:center" aria-live="polite"></span>
-        </div>
-        <div class="editor" id="editor" hidden></div>
       </div>
       <div class="panel">
         <h3>被动天赋</h3>
-        <p class="sub">词条按 E / C / B / A / A+ / A++ / EX 分级</p>
+        
         <div class="passives" id="passives"></div>
         <div class="legend" id="legend"></div>
       </div>
@@ -322,8 +315,8 @@ function renderHero(){
 
 function termBtn(key){
   const t = TERMS[key];
-  if(!t) return `<button class="term" data-term="${esc(key)}" data-rank="E"><span class="rk">?</span><span class="nm">${esc(key)}</span></button>`;
-  return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${t.rank}"><span class="rk">${t.rank}</span><span class="nm">${esc(t.name)}</span></button>`;
+  if(!t) return `<button class="term" data-term="${esc(key)}" data-rank="E"><span class="nm">${esc(key)}</span></button>`;
+  return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${t.rank}"><span class="nm">${esc(t.name)}</span></button>`;
 }
 function renderPassives(){
   $("#passives").innerHTML = CHARACTER.passives.map(p=>`<div class="prow">${termBtn(p.term)}<p>${esc(p.note||"")}</p></div>`).join("");
@@ -364,7 +357,6 @@ function buildHex(){
     mk("polygon",{class:"ring",points:stats.map((_,i)=>pt(i,r).join(",")).join(" ")},hex);
   });
   stats.forEach((_,i)=>{const [x,y]=pt(i,100);mk("line",{class:"axis",x1:CX,y1:CY,x2:x,y2:y},hex);});
-  [20,40,60,80,100].forEach(r=>{const t=mk("text",{class:"tick",x:CX+4,y:CY-R*r/100+10},hex);t.textContent=r;});
   shape = mk("polygon",{class:"shape"},hex);
   stats.forEach((s,i)=>{
     const a = ang(i), lx = CX+Math.cos(a)*(R+26), ly = CY+Math.sin(a)*(R+26);
@@ -373,13 +365,7 @@ function buildHex(){
     const n = mk("text",{class:"lab",x:lx,y:ly-1,"text-anchor":anchor},g);
     const v = mk("text",{class:"val",x:lx,y:ly+15,"text-anchor":anchor},g);
     labels.push({n,v});
-    const d = mk("circle",{class:"dot",r:9,tabindex:0,role:"slider","aria-valuemin":0,"aria-valuemax":100},hex);
-    d.addEventListener("pointerdown",e=>startDrag(e,i,d));
-    d.addEventListener("keydown",e=>{
-      const step = e.shiftKey?10:1;
-      if(e.key==="ArrowUp"||e.key==="ArrowRight"){setStat(i,stats[i].v+step);e.preventDefault();}
-      if(e.key==="ArrowDown"||e.key==="ArrowLeft"){setStat(i,stats[i].v-step);e.preventDefault();}
-    });
+    const d = mk("circle",{class:"dot",r:5},hex);
     dots.push(d);
   });
   coreG = mk("text",{class:"core",x:CX,y:CY+6},hex);
@@ -390,56 +376,13 @@ function drawHex(){
   shape.setAttribute("points", stats.map((s,i)=>pt(i,s.v).join(",")).join(" "));
   stats.forEach((s,i)=>{
     const [x,y]=pt(i,s.v); dots[i].setAttribute("cx",x); dots[i].setAttribute("cy",y);
-    dots[i].setAttribute("aria-valuenow",s.v); dots[i].setAttribute("aria-label",s.n);
-    labels[i].n.textContent = s.n; labels[i].v.textContent = gradeOf(s.v)+"  "+s.v;
+    labels[i].n.textContent = s.n; labels[i].v.textContent = s.v;
   });
   const avg = stats.reduce((a,s)=>a+s.v,0)/stats.length;
-  coreG.textContent = gradeOf(Math.round(avg));
+  coreG.textContent = Math.round(avg);
   hex.setAttribute("aria-label","六边形能力图："+stats.map(s=>s.n+" "+s.v).join("，"));
 }
-function setStat(i,v){
-  v = Math.max(0,Math.min(100,Math.round(v)));
-  stats[i].v = v; drawHex(); syncEditor();
-}
-function startDrag(e,i,d){
-  e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add("drag");
-  const move = ev=>{
-    const m = hex.getScreenCTM().inverse();
-    const p = new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);
-    const dx=Math.cos(ang(i)), dy=Math.sin(ang(i));
-    setStat(i, ((p.x-CX)*dx + (p.y-CY)*dy)/R*100);
-  };
-  const up = ()=>{d.classList.remove("drag");d.removeEventListener("pointermove",move);d.removeEventListener("pointerup",up);d.removeEventListener("pointercancel",up);};
-  d.addEventListener("pointermove",move); d.addEventListener("pointerup",up); d.addEventListener("pointercancel",up);
-}
 
-/* 数值编辑面板 */
-function buildEditor(){
-  $("#editor").innerHTML = stats.map((s,i)=>`
-    <label for="rg${i}"><span>${esc(s.n)}</span><input type="range" id="rg${i}" min="0" max="100" value="${s.v}"><input type="number" id="nb${i}" min="0" max="100" value="${s.v}" aria-label="${esc(s.n)}数值"></label>`).join("");
-  stats.forEach((_,i)=>{
-    $("#rg"+i).addEventListener("input",e=>setStat(i,+e.target.value));
-    $("#nb"+i).addEventListener("input",e=>{if(e.target.value!=="")setStat(i,+e.target.value);});
-  });
-}
-function syncEditor(){
-  stats.forEach((s,i)=>{
-    const r=$("#rg"+i), n=$("#nb"+i);
-    if(r && +r.value!==s.v) r.value=s.v;
-    if(n && document.activeElement!==n) n.value=s.v;
-  });
-}
-$("#editToggle")&&$("#editToggle").addEventListener("click",e=>{
-  const on = e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",on); $("#editor").hidden=!on;
-});
-$("#copyStats")&&$("#copyStats").addEventListener("click",async()=>{
-  const txt = "stats: [" + stats.map(s=>`{k:"${s.k}",n:"${s.n}",v:${s.v}}`).join(",") + "]";
-  const msg = $("#copyMsg");
-  try{ await navigator.clipboard.writeText(txt); msg.textContent="已复制，可粘贴进 CHARACTER"; }
-  catch(_){ msg.textContent = txt; }
-  setTimeout(()=>{msg.textContent="";},4000);
-});
 
 /* ============ 词条提示框 ============ */
 const tip = $("#tip");
@@ -469,7 +412,7 @@ document.addEventListener("click",e=>{const t=e.target.closest(".term");t?showTi
 window.addEventListener("scroll",hideTip,{passive:true});
 
 renderHero(); renderPassives(); renderSkills(); renderLikes();
-buildHex(); buildEditor(); drawHex();
+buildHex(); drawHex();
 </script>
 
 </body>
