@@ -330,7 +330,28 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible}
 @media (prefers-reduced-motion:reduce){
   .portrait-chroma-1,.portrait-chroma-2,.portrait-scatter img,.el-notch-bl,.el-notch-tr,.el-embers-out i{animation:none}
 }
-</style><style>.portrait{position:relative}.artist-credit{grid-column:1/-1;justify-self:end;font-size:11px;line-height:1.6;text-align:right;color:#e8dcc8;padding:8px 14px;margin-top:-6px;border-radius:3px;background:radial-gradient(circle at 85% 30%,rgba(255,255,255,.08) 0 18px,transparent 19px),radial-gradient(circle at 70% 80%,rgba(255,255,255,.06) 0 24px,transparent 25px),linear-gradient(135deg,rgba(28,24,20,.92),rgba(48,38,30,.88));box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}.artist-credit a{color:#e8b48f;text-decoration:none}</style><style>:root{--accent:#1e3a5f;--accent2:#2c5282}.moon{background:radial-gradient(circle at 35% 35%,#3a6396,#1e3a5f 70%)!important}.hex polygon{fill:rgba(30,58,95,.25);stroke:#1e3a5f}</style><style>.skill header{background:linear-gradient(100deg,rgba(30,58,95,.18),transparent)}.skill .sico{background:linear-gradient(140deg,#2c5282,#1e3a5f);color:#fff}</style></head>
+</style><style>.portrait{position:relative}.artist-credit{grid-column:1/-1;justify-self:end;font-size:11px;line-height:1.6;text-align:right;color:#e8dcc8;padding:8px 14px;margin-top:-6px;border-radius:3px;background:radial-gradient(circle at 85% 30%,rgba(255,255,255,.08) 0 18px,transparent 19px),radial-gradient(circle at 70% 80%,rgba(255,255,255,.06) 0 24px,transparent 25px),linear-gradient(135deg,rgba(28,24,20,.92),rgba(48,38,30,.88));box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}.artist-credit a{color:#e8b48f;text-decoration:none}</style><style>:root{--accent:#1e3a5f;--accent2:#2c5282}.moon{background:radial-gradient(circle at 35% 35%,#3a6396,#1e3a5f 70%)!important}.hex polygon{fill:rgba(30,58,95,.25);stroke:#1e3a5f}</style><style>.skill header{background:linear-gradient(100deg,rgba(30,58,95,.18),transparent)}.skill .sico{background:linear-gradient(140deg,#2c5282,#1e3a5f);color:#fff}</style>
+<style id="xiaowu-prism-style">
+/* 小武专属：保留原版 44px 双切角，仅添加底板后方火彩；立绘未上传时也显示 */
+#portraitWrap{isolation:isolate}
+#portraitWrap .xiaowu-prism{--prism-side:28px;position:absolute;inset:-64px calc(-1 * var(--prism-side));z-index:1;overflow:hidden;pointer-events:none}
+#portraitWrap .xiaowu-prism canvas{position:absolute;top:0;left:calc(var(--prism-side) - 64px);width:calc(100% + 128px - 2 * var(--prism-side));height:100%;display:block;opacity:0}
+#portraitWrap .xiaowu-prism.prism-ready canvas{opacity:1}
+#portraitWrap .xiaowu-prism::before,#portraitWrap .xiaowu-prism::after{
+ content:"";position:absolute;width:140px;height:140px;top:16px;right:calc(var(--prism-side) - 48px);
+ background:radial-gradient(ellipse at center,rgba(255,255,255,.92),rgba(100,171,255,.48) 14%,transparent 58%),
+ conic-gradient(from 8deg at center,transparent 0deg,#8b69e9 9deg,transparent 20deg,#50bfff 34deg,transparent 45deg,#f2c36a 57deg,transparent 65deg,#f28abc 82deg,transparent 96deg,transparent 360deg);
+ -webkit-mask-image:radial-gradient(ellipse,#000 6%,rgba(0,0,0,.85) 28%,transparent 69%);
+ mask-image:radial-gradient(ellipse,#000 6%,rgba(0,0,0,.85) 28%,transparent 69%);
+ animation:xwPrismFallback 5.8s ease-in-out infinite;opacity:.85;
+}
+#portraitWrap .xiaowu-prism::after{top:auto;right:auto;bottom:16px;left:calc(var(--prism-side) - 48px);transform:rotate(180deg);animation-delay:-2.6s}
+#portraitWrap .xiaowu-prism.prism-ready::before,#portraitWrap .xiaowu-prism.prism-ready::after{display:none}
+@keyframes xwPrismFallback{0%,100%{opacity:.55;filter:hue-rotate(-15deg)}50%{opacity:1;filter:hue-rotate(28deg)}}
+@media(max-width:900px){#portraitWrap .xiaowu-prism{--prism-side:16px}}
+@media(prefers-reduced-motion:reduce){#portraitWrap .xiaowu-prism::before,#portraitWrap .xiaowu-prism::after{animation:none}}
+</style>
+</head>
 <body>
 
 
@@ -339,6 +360,7 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible}
 
   <section class="hero" aria-label="角色资料">
     <div class="portrait-wrap" id="portraitWrap" data-element="navy">
+      <div class="xiaowu-prism" aria-hidden="true"><canvas></canvas></div>
       <div class="portrait" id="portrait">
         <div class="moon" aria-hidden="true"></div>
         <div class="ghost" id="ghost" aria-hidden="true"></div>
@@ -452,20 +474,10 @@ function renderHero(){
   if(c.portrait){
     const imgStyle = `object-fit:${esc(c.portraitFit||"contain")};object-position:${esc(c.portraitPos||"center bottom")}`;
     if(pw){
-      const embersHTML = [
-        {cls:"bl",pos:"width:5px;height:5px;--d:2.8s;--dl:0s;margin-left:4px;margin-bottom:4px"},
-        {cls:"bl",pos:"width:4px;height:4px;--d:2.4s;--dl:.9s;margin-left:16px;margin-bottom:-6px"},
-        {cls:"bl",pos:"width:6px;height:6px;--d:3.3s;--dl:1.6s;margin-left:-8px;margin-bottom:14px"},
-        {cls:"tr",pos:"width:5px;height:5px;--d:2.9s;--dl:.3s;margin-right:4px;margin-top:4px"},
-        {cls:"tr",pos:"width:4px;height:4px;--d:2.5s;--dl:1.2s;margin-right:16px;margin-top:-6px"},
-        {cls:"tr",pos:"width:6px;height:6px;--d:3.4s;--dl:1.9s;margin-right:-8px;margin-top:14px"}
-      ].map(e=>`<i class="${e.cls}" style="${e.pos}"></i>`).join("");
       pw.insertAdjacentHTML("afterbegin",
-        `<div class="el-glow-out" aria-hidden="true"><div class="el-notch-bl"></div><div class="el-notch-tr"></div></div>` +
         `<div class="portrait-scatter" aria-hidden="true"><img src="${esc(c.portrait)}" alt="" style="${imgStyle}"></div>` +
         `<div class="portrait-chroma-2" aria-hidden="true"><img src="${esc(c.portrait)}" alt="" style="${imgStyle}"></div>` +
-        `<div class="portrait-chroma-1" aria-hidden="true"><img src="${esc(c.portrait)}" alt="" style="${imgStyle}"></div>` +
-        `<div class="el-embers-out" aria-hidden="true">${embersHTML}</div>`
+        `<div class="portrait-chroma-1" aria-hidden="true"><img src="${esc(c.portrait)}" alt="" style="${imgStyle}"></div>`
       );
     }
     p.insertAdjacentHTML("beforeend",`<img src="${esc(c.portrait)}" alt="${esc(c.name)}立绘" draggable="false" style="${imgStyle}">`);
@@ -569,5 +581,249 @@ renderHero(); renderPassives(); renderSkills(); renderLikes();
 buildHex(); drawHex();
 </script>
 
-<script>document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",`<div class="artist-credit">画师：暂时没有预约画师，请等待后续更新</div>`)</script></body>
+<script>document.querySelector("#portraitWrap")?.insertAdjacentHTML("afterend",`<div class="artist-credit">画师：暂时没有预约画师，请等待后续更新</div>`)</script><script id="xiaowu-prism-renderer">
+(() => {
+  const layer = document.querySelector('#portraitWrap .xiaowu-prism');
+  const canvas = layer?.querySelector('canvas');
+  if (!canvas) return;
+  const isStrongFire = false;
+  const isPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pointerActive = false, targetX = .3, targetY = .25, curX = .3, curY = .25;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); layer.classList.remove('prism-ready'); });
+  canvas.addEventListener('webglcontextrestored', () => { layer.classList.remove('prism-ready'); });
+// WebGL2：立绘框背后的钻石切面火彩 + RGB 柯西色散闪耀
+let gl;
+try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); } catch (_) { return; }
+if (gl) {
+  const vsSrc = `#version 300 es
+  in vec2 a_pos;
+  void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }`;
+
+  const fsSrc = `#version 300 es
+  precision highp float;
+  uniform vec2 u_res;
+  uniform float u_time;
+  uniform vec2 u_light;
+  uniform float u_dark;
+  uniform float u_strong;
+  uniform float u_dpr;
+  out vec4 fragColor;
+
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * .1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  // 八角宝石切面框的有向距离场（SDF），用来贴合外围一圈计算火彩
+  float sdGemFrame(vec2 p, vec2 halfSize, float c1, float c2) {
+    vec2 q = abs(p) - halfSize;
+    float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    // 右上/左下 44px 主切角 (p.x*p.y > 0) 与 左上/右下 18px 副切角
+    float diag1 = (abs(p.x + p.y) - (halfSize.x + halfSize.y - c1)) * 0.70710678;
+    float diag2 = (abs(p.x - p.y) - (halfSize.x + halfSize.y - c2)) * 0.70710678;
+    return max(box, max(diag1, diag2));
+  }
+
+  // 锐利多面体晶格（返回: 中心距, 棱边距, cellId）
+  vec4 crystalGrid(vec2 x) {
+    vec2 n = floor(x);
+    vec2 f = fract(x);
+    vec2 mg, mr;
+    float md = 8.0;
+    vec2 bestId = vec2(0.0);
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 g = vec2(float(i), float(j));
+        vec2 o = 0.5 + 0.35 * sin(u_time * 0.25 + 6.2831 * hash22(n + g));
+        vec2 r = g + o - f;
+        float d = dot(r, r);
+        if (d < md) { md = d; mr = r; mg = g; bestId = n + g; }
+      }
+    }
+    md = 8.0;
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 g = mg + vec2(float(i), float(j));
+        vec2 o = 0.5 + 0.35 * sin(u_time * 0.25 + 6.2831 * hash22(n + g));
+        vec2 r = g + o - f;
+        if (dot(mr - r, mr - r) > 0.00001) {
+          md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));
+        }
+      }
+    }
+    return vec4(sqrt(dot(mr, mr)), md, bestId);
+  }
+
+  vec3 spectrum(float t) {
+    vec3 c = 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+    return pow(c, vec3(1.35));
+  }
+
+  void main() {
+    vec2 logicalRes = u_res / u_dpr;
+    vec2 p = gl_FragCoord.xy / u_dpr;
+    vec2 center = logicalRes * 0.5;
+    vec2 rel = p - center;
+
+    // 框体尺寸（canvas 比 frame 四周各宽 64px）
+    vec2 halfFrame = (logicalRes - 128.0) * 0.5;
+    float d = sdGemFrame(rel, halfFrame, 44.0, 0.0);
+
+    // 只在框体外部闪耀（d > 0 处最强，d < 0 会被不透明立绘压住，仅保留极窄衔接过渡）
+    float outside = smoothstep(-2.0, 2.0, d);
+    if (outside < 0.001) { fragColor = vec4(0.0); return; }
+
+    // 切角权重：右上/左下主切角火彩最盛，四周边缘有柔和余韵
+    float heroCorner = 1.0 - smoothstep(14.0, 105.0, min(length(rel - vec2(halfFrame.x - 22.0, halfFrame.y - 22.0)), length(rel + vec2(halfFrame.x - 22.0, halfFrame.y - 22.0))));
+    float falloff = exp(-max(d, 0.0) / mix(24.0, 38.0, heroCorner));
+    float fireMask = outside * falloff * (0.12 + 1.08 * heroCorner);
+    if (fireMask < 0.003) { fragColor = vec4(0.0); return; }
+
+    // 45度旋转进入双尺度钻石晶格（大切面 + 细碎火彩闪点）
+    float c45 = 0.70710678;
+    vec2 ruv = vec2(rel.x + rel.y, rel.y - rel.x) * c45;
+
+    vec4 vBig = crystalGrid(ruv / 22.0);
+    vec4 vFine = crystalGrid(ruv / 10.5 + 7.3);
+
+    vec3 L = normalize(vec3(u_light.x * 1.1, -u_light.y * 1.1, 0.75));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 H = normalize(L + V);
+
+    // 大切面高光与柯西色散
+    vec2 tBig = (hash22(vBig.zw) - 0.5) * 1.35;
+    vec3 nBig = normalize(vec3(tBig, 1.0));
+    float specBig = pow(max(dot(nBig, H), 0.0), 16.0);
+    float opdBig = 2.6 * dot(nBig, L) + 1.9 * hash12(vBig.zw) + u_time * 0.28;
+    vec3 colBig = spectrum(opdBig);
+
+    // 细碎晶格高闪火彩（模拟钻石内部全反射闪耀）
+    vec2 tFine = (hash22(vFine.zw) - 0.5) * 1.65;
+    vec3 nFine = normalize(vec3(tFine, 1.0));
+    float specFine = pow(max(dot(nFine, H), 0.0), 28.0);
+    float twinkle = 0.5 + 0.5 * sin(u_time * 2.4 + hash12(vFine.zw) * 20.0);
+    vec3 colFine = spectrum(3.1 * dot(nFine, L) + hash12(vFine.zw) * 2.3 + u_time * 0.4);
+
+    // 紧贴外边缘的强色散焦散环（RGB 通道微错位）
+    float edgeGlow = exp(-max(d, 0.0) * 0.22);
+    vec3 edgeSpec = vec3(
+      spectrum(ruv.y * 0.015 + u_time * 0.22 + 0.06).r,
+      spectrum(ruv.y * 0.015 + u_time * 0.22).g,
+      spectrum(ruv.y * 0.015 + u_time * 0.22 - 0.06).b
+    );
+
+    float boost = mix(1.0, 1.55, u_strong);
+    vec3 col = vec3(0.0);
+    // 柔和彩色背光晕
+    col += colBig * (0.38 + 0.35 * u_dark) * boost;
+    // 大切面棱边反光
+    float ridge = 1.0 - smoothstep(0.0, 0.075, vBig.y);
+    col += mix(vec3(0.8, 0.92, 1.0), colBig, 0.7) * ridge * 0.45;
+    // 强闪火彩颗粒
+    col += mix(colBig, vec3(1.0), 0.45) * specBig * 1.35 * boost;
+    col += mix(colFine, vec3(1.0), 0.35) * specFine * (0.8 + 1.2 * twinkle) * 1.6 * boost;
+    // 紧贴压边处的色散亮带
+    col += mix(vec3(1.0), edgeSpec, 0.72) * edgeGlow * (0.7 + 0.4 * u_dark) * boost;
+
+    if (u_dark < 0.5) {
+      // 浅色背景下增强色彩浓度，防止全白发灰
+      col = mix(col * vec3(0.85, 0.90, 1.08), col, 0.65);
+    }
+
+    float alpha = clamp((0.35 + specBig * 0.85 + specFine * 1.1 + edgeGlow * 0.65) * fireMask, 0.0, 0.98);
+    fragColor = vec4(col * alpha, alpha);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+
+  const prog = gl.createProgram();
+  const vs = compile(gl.VERTEX_SHADER, vsSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+  if (vs && fs) {
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return; }
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uLight = gl.getUniformLocation(prog, 'u_light');
+    const uDark = gl.getUniformLocation(prog, 'u_dark');
+    const uStrong = gl.getUniformLocation(prog, 'u_strong');
+    const uDpr = gl.getUniformLocation(prog, 'u_dpr');
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.round(canvas.clientWidth * dpr);
+      const h = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      return dpr;
+    }
+
+    let tAcc = 0;
+    let lastTs = performance.now();
+    function tick(now) {
+      if (gl.isContextLost()) { layer.classList.remove('prism-ready'); return; }
+      if (now - lastTs < 30 && !isPaused) { requestAnimationFrame(tick); return; }
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+      if (!isPaused) tAcc += dt;
+
+      if (!pointerActive && !isPaused) {
+        targetX = Math.sin(tAcc * 0.6) * 0.65;
+        targetY = Math.cos(tAcc * 0.45) * 0.55;
+      }
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+
+      if (document.hidden || !canvas.clientWidth || !canvas.clientHeight) { requestAnimationFrame(tick); return; }
+      const dpr = resize();
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, tAcc);
+      gl.uniform2f(uLight, curX, curY);
+      const theme = document.documentElement.dataset.theme;
+      const isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      gl.uniform1f(uDark, isDark ? 1.0 : 0.0);
+      gl.uniform1f(uStrong, isStrongFire ? 1.0 : 0.0);
+      gl.uniform1f(uDpr, dpr);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (gl.getError() === gl.NO_ERROR) layer.classList.add('prism-ready');
+      else layer.classList.remove('prism-ready');
+      if (!isPaused) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+}
+})();
+</script>
+</body>
 </html>
