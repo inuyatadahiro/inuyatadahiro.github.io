@@ -476,7 +476,7 @@ function renderHero(){
 function termBtn(key){
   const t = TERMS[key];
   if(!t) return `<button class="term" type="button" data-term="${esc(key)}"><span class="nm">${esc(key)}</span></button>`;
-  return `<button class="term" type="button" data-term="${esc(key)}"><span class="nm">${esc(t.name)}</span></button>`;
+  return `<button class="term" type="button" data-term="${esc(key)}" data-rank="${esc(t.rank)}"><span class="rk">${esc(t.rank)}</span><span class="nm">${esc(t.name.replace(t.rank,""))}</span></button>`;
 }
 function renderPassives(){
   $("#passives").innerHTML = CHARACTER.passives.map(p=>`<div class="prow">${termBtn(p.term)}<p>${esc(p.note||"")}</p></div>`).join("");
@@ -495,7 +495,7 @@ function renderSkills(){
 function renderLikes(){
   const dots = ["var(--accent)","var(--teal)","var(--gold)","var(--r-B)"];
   $("#likes").innerHTML = Object.entries(CHARACTER.likes).map(([k,arr],i)=>
-    `<div class="like" style="--dot:${dots[i%4]}"><h3><i></i>${esc(k)}</h3><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    `<div class="like" style="--dot:${dots[i%4]}"><h3><i></i>${esc(k)}</h3><ul>${arr.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
   $("#bio").innerHTML = CHARACTER.bio.map(t=>`<p>${esc(t)}</p>`).join("");
 }
 
