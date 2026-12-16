@@ -389,7 +389,7 @@ svg.hex{width:100%;max-width:470px;height:auto;overflow:visible}
 /* ============ 数据区：以后只改这里 ============ */
 const CHARACTER = {
   portrait: "",
-  name: "小武", kana: "ショウブ", epithet: "", seal: "武",
+  name: "小武", kana: "ショウブ", epithet: "武小太郎（划掉）", seal: "武",
   quote: "我猜你是想说……",
   facts: [
     ["性别","男"],["种族","犬兽人"],["生日","荷月 18 日（六月十八）"],["年龄","14"],
@@ -441,10 +441,10 @@ function renderHero(){
   $("#crumbName").textContent = c.name;
   $("#cname").textContent = c.name;
   $("#ckana").textContent = c.kana;
-  $("#epithet").textContent = c.epithet;
+  $("#epithet").innerHTML = "<s>"+c.epithet+"</s>";
   $("#cquote").textContent = "「" + c.quote + "」";
-  $("#ghost").textContent = c.name.replace(/\s/g,"");
-  $("#seal").textContent = c.seal;
+  $("#ghost").textContent = "暂无";
+  $("#seal").textContent = "";
   $("#facts").innerHTML = c.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   const p = $("#portrait");
   const pw = $("#portraitWrap");
