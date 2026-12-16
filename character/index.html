@@ -429,11 +429,11 @@ function syncEditor(){
     if(n && document.activeElement!==n) n.value=s.v;
   });
 }
-$("#editToggle").addEventListener("click",e=>{
+$("#editToggle")&&$("#editToggle").addEventListener("click",e=>{
   const on = e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",on); $("#editor").hidden=!on;
 });
-$("#copyStats").addEventListener("click",async()=>{
+$("#copyStats")&&$("#copyStats").addEventListener("click",async()=>{
   const txt = "stats: [" + stats.map(s=>`{k:"${s.k}",n:"${s.n}",v:${s.v}}`).join(",") + "]";
   const msg = $("#copyMsg");
   try{ await navigator.clipboard.writeText(txt); msg.textContent="已复制，可粘贴进 CHARACTER"; }
