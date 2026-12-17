@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 全属性登场实验 V7.1 · 精神系修复</title>
+<title>大愿陟遐 · 全属性登场实验 V7.2 · 精神系独立画布</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -139,15 +139,16 @@ body.light .gl-back{mix-blend-mode:normal}
 }
 .inside{inset:0;clip-path:var(--gem-poly)}.inside .test-portrait{width:100%;height:100%;object-fit:cover;object-position:68% 50%;display:block}.inside .portrait-caption,.inside span{display:none}.inside.pop .test-portrait{animation:portraitSettle .38s cubic-bezier(.2,.8,.2,1)}@keyframes portraitSettle{from{transform:scale(1.035)}to{transform:scale(1)}}
 .fx-slash-sparks{position:absolute;inset:-48px;width:calc(100% + 96px);height:calc(100% + 96px);z-index:8;pointer-events:none;display:block}
+.frame{transform-style:flat;isolation:isolate}.fx-reveal{display:block;transform:translateZ(0)}.psychic-overlay{z-index:7;display:none}.psychic-overlay.on{display:block}.fx-slash-sparks{transform:translateZ(0)}
 </style>
 </head>
 <body data-elem="fire">
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V7.1</div>
+      <div class="eyebrow">EFFECTS LAB · V7.2</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">精神系 V1：切换「精神」，点击重播。紫绿幻象覆盖立绘，触手与竖瞳随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
+      <p class="sub">精神系 V7.2：切换「精神」，点击重播。紫绿幻象覆盖立绘，触手与竖瞳随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -183,9 +184,10 @@ body.light .gl-back{mix-blend-mode:normal}
         <span id="insideHint">选择火属性，点击重播观察显露过程</span>
       </div>
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
+      <canvas class="fx-reveal psychic-overlay" id="psychic2d" aria-hidden="true"></canvas>
       <canvas class="fx-slash-sparks" id="slashSparks" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V7.1 · 独立着色器 / 像素检测</div>
+    <div class="stage-label" id="hud">V7.2 · 精神系独立 Canvas2D 画布</div>
   </div>
 </main>
 
@@ -230,7 +232,7 @@ let targetX = 0.25, targetY = 0.25, curX = 0.25, curY = 0.25, pointerActive = fa
 
 document.querySelectorAll('#borderBar button').forEach(b => b.onclick = () => {
   curBorder = b.dataset.b;
-  revealActive=false; clearSlashSparks(); if(rgl){rgl.clearColor(0,0,0,0);rgl.clear(rgl.COLOR_BUFFER_BIT);} frame.classList.remove('hit-shake'); insideEl.classList.remove('pop');
+  revealActive=false; clearSlashSparks(); clearPsychicCover(); if(rgl){rgl.clearColor(0,0,0,0);rgl.clear(rgl.COLOR_BUFFER_BIT);} frame.classList.remove('hit-shake'); insideEl.classList.remove('pop');
   document.body.dataset.elem = curBorder;
   document.getElementById('btnSlash').textContent=curBorder==='psychic'?'重播精神幻象消解':'重播火焰斩';
   document.querySelectorAll('#borderBar button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -996,7 +998,58 @@ function y2Safe(y,vy,age,tail){return y-(vy*Math.exp(-age*2.6)+88*age)*tail;}
 function clearSlashSparks(){if(slashCtx){slashCtx.setTransform(1,0,0,1,0,0);slashCtx.clearRect(0,0,slashCanvas.width,slashCanvas.height);}}
 
 
+const pc=document.getElementById('psychic2d'),px=pc.getContext('2d',{alpha:true});
+const texture=document.createElement('canvas'),tc=texture.getContext('2d');
+const maskCanvas=document.createElement('canvas'),mc=maskCanvas.getContext('2d');
 let psychicDust=[];
+function psiHash(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
+function psiNoise(x,y){const X=Math.floor(x),Y=Math.floor(y),a=x-X,b=y-Y,u=a*a*(3-2*a),v=b*b*(3-2*b);return (psiHash(X,Y)*(1-u)+psiHash(X+1,Y)*u)*(1-v)+(psiHash(X,Y+1)*(1-u)+psiHash(X+1,Y+1)*u)*v;}
+function psiFB(x,y){return .57*psiNoise(x,y)+.28*psiNoise(x*2.13+9,y*2.13)+.15*psiNoise(x*4.3,y*4.3+7);}
+function psiRamp(a,b,x){const z=Math.max(0,Math.min(1,(x-a)/(b-a)));return z*z*(3-2*z);}
+function drawPsychicCover(t){
+  if(!px)return false;
+  const w=pc.clientWidth,h=pc.clientHeight;if(w<1||h<1)return false;
+  const d=Math.min(devicePixelRatio||1,1.5),W=Math.round(w*d),H=Math.round(h*d);
+  if(pc.width!==W||pc.height!==H){pc.width=W;pc.height=H;}
+  const tw=112,th=Math.max(80,Math.round(tw*h/w));if(texture.width!==tw||texture.height!==th){texture.width=tw;texture.height=th;maskCanvas.width=tw;maskCanvas.height=th;}
+  const img=tc.createImageData(tw,th),mask=mc.createImageData(tw,th);
+  const front=-.17+1.36*Math.max(0,Math.min(1,(t-.25)/1.05));
+  for(let j=0;j<th;j++)for(let i=0;i<tw;i++){
+    const x=i/(tw-1),y=j/(th-1),k=(j*tw+i)*4;
+    const a=psiFB(x*4+t*.26,y*5-t*.22),b=psiFB(x*5+a*2,y*7+a*2+t*.32);
+    const g=psiRamp(.40,.72,b),v=psiRamp(.20,.80,a),rough=(psiFB(x*8,y*12)-.5)*.23+(psiNoise(x*29,y*35)-.5)*.055;
+    const sd=y-front+rough,alpha=psiRamp(-.025,.032,sd),edge=Math.exp(-Math.abs(sd-.025)*42)*psiRamp(.25,.4,t);
+    img.data[k]=Math.round(21+72*v*(1-g)+18*g+31*edge);
+    img.data[k+1]=Math.round(8+22*v+106*g+76*edge);
+    img.data[k+2]=Math.round(42+94*v*(1-g)+32*g+31*edge);img.data[k+3]=255;
+    mask.data[k]=mask.data[k+1]=mask.data[k+2]=255;mask.data[k+3]=Math.round(255*alpha);
+  }
+  tc.putImageData(img,0,0);mc.putImageData(mask,0,0);
+  px.setTransform(d,0,0,d,0,0);px.globalCompositeOperation='source-over';px.globalAlpha=1;px.clearRect(0,0,w,h);px.drawImage(texture,0,0,w,h);
+  // Organic tendrils: tapered filled silhouettes, with a dim jade rim.
+  for(let i=0;i<7;i++){
+    const x=(i+.5)/7*w,seed=psiHash(i,14),end=h*(.65+.43*seed),base=h*(-.09+seed*.17),pts=[];
+    for(let j=0;j<=36;j++){const u=j/36,y=base+(end-base)*u,xx=x+Math.sin(u*5.4+i*1.9+t*2.2)*w*(.065+.035*seed)+Math.sin(u*10+i)*w*.024;const r=(.019+.019*seed)*w*Math.pow(1-u,.7)+.6;pts.push([xx,y,r]);}
+    px.beginPath();for(let j=0;j<pts.length;j++){const [x,y,r]=pts[j];if(j===0)px.moveTo(x-r,y);else px.lineTo(x-r,y);}for(let j=pts.length-1;j>=0;j--){const [x,y,r]=pts[j];px.lineTo(x+r,y);}px.closePath();
+    px.fillStyle=i%2?'#29113f':'#163b36';px.fill();px.strokeStyle=i%2?'rgba(152,88,205,.52)':'rgba(88,197,135,.48)';px.lineWidth=1;px.stroke();
+  }
+  for(const [i,e] of [[.28,.20],[.72,.35],[.40,.51],[.19,.72],[.72,.83]].entries()){
+    const [ex,ey]=e,close=1-psiRamp(ey-.17,ey-.015,front),blink=1-.82*Math.exp(-Math.pow((t-.13-.035*i)*35,2)),op=close*blink;
+    if(op<.035)continue;const r=w*(.10+.036*psiHash(i,3)),rh=r*.47*op;
+    px.save();px.translate(ex*w,ey*h);px.rotate(.21*Math.sin(i*2.1));px.globalAlpha=close;
+    px.beginPath();px.moveTo(-r,0);px.quadraticCurveTo(0,-rh*2,r,0);px.quadraticCurveTo(0,rh*2,-r,0);px.closePath();
+    px.fillStyle='#718e75';px.fill();px.strokeStyle='#301643';px.lineWidth=2;px.stroke();px.clip();
+    const ix=Math.sin(t*4+i)*r*.14,iy=Math.cos(t*3+i)*r*.07;
+    const gr=px.createRadialGradient(ix,iy,0,ix,iy,r*.56);gr.addColorStop(0,'#d6f4a1');gr.addColorStop(.45,'#77d88d');gr.addColorStop(.8,'#287950');gr.addColorStop(1,'#172a36');
+    px.fillStyle=gr;px.beginPath();px.arc(ix,iy,r*.56,0,Math.PI*2);px.fill();px.strokeStyle='rgba(31,69,51,.55)';px.lineWidth=.65;
+    for(let k=0;k<22;k++){const a=k*Math.PI/11;px.beginPath();px.moveTo(ix+Math.cos(a)*r*.2,iy+Math.sin(a)*r*.2);px.lineTo(ix+Math.cos(a)*r*.51,iy+Math.sin(a)*r*.51);px.stroke();}
+    px.fillStyle='#170d26';px.beginPath();px.ellipse(ix,iy,r*.09,r*.49,0,0,Math.PI*2);px.fill();px.fillStyle='#e6ffda';px.beginPath();px.arc(ix-r*.15,iy-r*.19,r*.065,0,Math.PI*2);px.fill();px.restore();
+  }
+  px.globalAlpha=1;px.globalCompositeOperation='destination-in';px.drawImage(maskCanvas,0,0,w,h);px.globalCompositeOperation='source-over';
+  return true;
+}
+function clearPsychicCover(){pc.classList.remove('on');if(px){px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height);}}
+
 function makePsychicDust(){
   let seed=123912;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   psychicDust=Array.from({length:100},(_,i)=>{
@@ -1023,12 +1076,13 @@ function triggerReveal() {
   if(document.hidden)return;
   const kind=curBorder==='psychic'?'psychic':'fire';
   const program=kind==='psychic'?psychicU:rU;
-  if(!rgl||!program){hud.textContent='登场渲染启动失败：'+(revealErrors[kind]||'WebGL2 不可用');return;}
+  if(kind==='fire'&&(!rgl||!program)){hud.textContent='登场渲染启动失败：'+(revealErrors[kind]||'WebGL2 不可用');return;}
   checkedReveal=false;
   revealActive = true;
   revealTime = 0.0;
   revealKind=curBorder==='psychic'?'psychic':'fire';
-  if(revealKind==='psychic')makePsychicDust();else makeEmbers();clearSlashSparks();
+  clearPsychicCover();
+  if(revealKind==='psychic'){makePsychicDust();pc.classList.add('on');const ok=drawPsychicCover(0);const a=ok?px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3]:0;hud.textContent='V7.2 · 精神系 Canvas2D · '+pc.width+' × '+pc.height+' · alpha '+a;}else makeEmbers();clearSlashSparks();
   hitShook = false;
   popped = false;
   frame.classList.remove('hit-shake');
@@ -1355,11 +1409,15 @@ function tick(now) {
     bgl.uniform1f(bgU.mode, BORDER_MAP[curBorder].id); bgl.uniform1f(bgU.dpr, dpr);
     bgl.drawArrays(bgl.TRIANGLE_STRIP, 0, 4);
   }
-  if (rgl && (rU||psychicU)) {
+  if(revealActive&&revealKind==='psychic'){
+    revealTime+=realDt;drawPsychicCover(revealTime);drawPsychicDust(revealTime,dpr);
+    if(revealTime>=PSYCHIC_DUR){revealActive=false;clearPsychicCover();clearSlashSparks();}
+  }
+  if (rgl && rU) {
     const rw = Math.round(rCanvas.clientWidth * dpr), rh = Math.round(rCanvas.clientHeight * dpr);
     if (rCanvas.width !== rw || rCanvas.height !== rh) { rCanvas.width = rw; rCanvas.height = rh; }
     rgl.viewport(0, 0, rw, rh);
-    if (revealActive) {
+    if (revealActive && revealKind==='fire') {
       revealTime += realDt;
       // 顿帧瞬间触发卡片微震
       if (revealKind==='fire' && !hitShook && revealTime >= 0.30) {
@@ -1401,6 +1459,8 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
+// Hold an opaque initial frame in diagnostic mode, to distinguish layout from animation.
+if(new URLSearchParams(location.search).has('psycheck')){document.querySelector('[data-b="psychic"]').click();pc.classList.add('on');drawPsychicCover(0);hud.textContent='V7.2 静态覆盖检测 · '+pc.width+' × '+pc.height+' · alpha '+px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3];}
 </script>
 </body>
 </html>
