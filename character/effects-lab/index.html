@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 明晦与反光斩实验 V3</title>
+<title>大愿陟遐 · 明晦与反光斩实验 V4</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -144,9 +144,9 @@ body.light .gl-back{mix-blend-mode:normal}
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V3</div>
+      <div class="eyebrow">EFFECTS LAB · V4</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">火属性 V3：极速劈落、顿帧后，火焰从右上向左下缓缓退去，左下角最后显露。明·晦及其余边框不变。</p>
+      <p class="sub">火属性 V4：刀光先划出完整斜痕，拉链头从右上沿刀痕走向左下。只有经过的那一段才向两边张开，未经过处仍然封闭。明·晦及其余边框不变。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -183,7 +183,7 @@ body.light .gl-back{mix-blend-mode:normal}
       </div>
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V3 · 右上 → 左下单向退火（1.45 秒）；其他属性不变</div>
+    <div class="stage-label" id="hud">V4 · 拉链式刀痕解开；其他属性不变</div>
   </div>
 </main>
 
@@ -922,12 +922,12 @@ let revealActive = false;
 let revealTime = 0.0;
 let hitShook = false;
 let popped = false;
-// V3 总时长 1.90 秒：保留疾斩与顿帧，退火从右上至左下。
+// V4 总时长 2.31 秒：疾斩、顿帧、逐段解开刀痕。
 // 0.00 - 0.19s：完全密封翻腾暗红烈焰
 // 0.19 - 0.29s：刀光仅用 0.10s 极速自右上劈穿至左下（爆发感！）
 // 0.29 - 0.45s：0.16s 顿帧蓄力（刀痕高亮闪烁 + 卡片震屏，火焰仍死锁未裂）
-// 0.45 - 1.90s：单向火焰波前缓慢扫过，左下最后显露。
-const REVEAL_DUR = 1.90;
+// 0.45 - 2.31s：拉链头右上至左下，每段火幕独立向两侧卷退。
+const REVEAL_DUR = 2.31;
 let autoSlash = false;
 let autoSlashTimer = null;
 
@@ -1048,16 +1048,24 @@ if (rgl) {
     float swell     = pow(max(sin(sU * 3.14159265), 0.0), 1.65) * mix(0.65, 1.35, safeRamp(0.15, 0.55, sU));
     float bladeHalf = mix(0.0025, 0.078, swell); // 两头 0.0025 针尖，中段放大 31 倍！
 
-    // V3: 单向退火波前。投影 s=0 为右上，s=1 为左下。
-    // 0.45s 顿帧结束，接着用 1.45s 沿斜线扫过整张立绘。
-    float burstNorm = clamp((u_time - tBurst) / 1.45, 0.0, 1.0);
-    float burstEase = burstNorm * burstNorm * (3.0 - 2.0 * burstNorm);
+    // V4: 拉链头沿原始刀痕推进，每段独立打开；不是横跨画面的扫除波前。
+    float travel = 1.22;
+    float spread = 0.64;
+    float sinceBurst = u_time - tBurst;
+    float zipperHead = clamp(sinceBurst / travel, 0.0, 1.0);
+    float localAge = sinceBurst - sU * travel;
+    float localProgress = clamp(localAge / spread, 0.0, 1.0);
+    float unzipPassed = step(0.0, localAge);
     float isBurst = step(tBurst, u_time);
-    float front = mix(-0.13, 1.16, burstEase);
-    float frontDist = (s - front) * len;
-    float frontZone = exp(-abs(frontDist) * 8.0) * isBurst;
-    // 火舌顺着斩击方向被推走，只在移动波前附近有扰动。
-    vec2 advP = p - dir * (0.16 * frontZone) - perp * (0.035 * sin(s * 29.0 - u_amb * 3.0) * frontZone);
+    float openEase = localProgress * localProgress * (3.0 - 2.0 * localProgress);
+    // 先从刀痕产生细缝，随后同一截火幕缓慢向刀痕两侧卷走。
+    // 宽度按画幅计算，最终保证任何比例下都完整显露。
+    float reach = 2.0 * asp / sqrt(1.0 + asp * asp) + 0.20;
+    float openW = reach * openEase;
+    float headDist = (s - zipperHead) * len;
+    float frontZone = exp(-abs(headDist) * 26.0 - absD * 22.0) * isBurst * (1.0-safeRamp(travel,travel+.10,sinceBurst));
+    float edgeZone = exp(-abs(absD-openW)*8.0) * unzipPassed * (1.0-localProgress);
+    vec2 advP = p - perp * sign(dPerp) * (.18*openEase*edgeZone) - dir * (.04*frontZone);
 
     // 高饱和双层卷曲火海
     vec2 q = vec2(advP.x * 2.3, advP.y * 1.4 - u_amb * 1.65);
@@ -1069,20 +1077,19 @@ if (rgl) {
     float field = fbm4(q * 1.25 + w2 * 1.90);
     float flameTemp = clamp((field * 0.92 + w1.y * 0.24) * clamp(0.70 - uv.y * 0.34, 0.16, 0.92) * 1.06, 0.0, 0.94);
 
-    // 透明度由斜向波前决定，不再根据距刀痕的横向距离向两边撑开。
-    // 静态细纹决定火舌边缘，不让已显露的区域重新被火遮住。
-    float edgeNoise = (fbm4(p * 8.5) - 0.5) * 0.15;
-    float revDist = frontDist + edgeNoise;
-    float endFade = 1.0; // 不做全局淡出，左下角必须最后消失。
-    float cutMask = safeRamp(-0.105, 0.085, revDist);
-    float curtainA = mix(1.0, cutMask, isBurst);
-    float rimAct = isBurst * safeRamp(0.0, 0.04, burstNorm) * (1.0 - safeRamp(0.96, 1.0, burstNorm));
+    // 刀痕之前完整封闭；刀痕之后的两条火焰裂边逐渐向外展开。
+    float edgeNoise = (fbm4(p * 10.5) - 0.5) * 0.075 * safeRamp(0.0,.18,localProgress);
+    float revDist = absD - openW + edgeNoise;
+    float cutMask = safeRamp(-0.045, 0.035, revDist);
+    float openGate = safeRamp(0.0, 0.065, localAge);
+    float curtainA = mix(1.0, cutMask, openGate);
+    float rimAct = openGate * (1.0-safeRamp(.90,1.0,localProgress));
     float smokeRim = safeRamp(-0.04, 0.06, revDist) * safeRamp(0.22, 0.04, revDist) * rimAct;
-    float hotEdge = exp(-abs(revDist - 0.012) * 32.0) * rimAct;
+    float hotEdge = exp(-abs(revDist-0.008)*36.0)*rimAct;
     vec3 fireCol    = infernoRamp(clamp(flameTemp * (1.0 - smokeRim * 0.50) + hotEdge * 0.62, 0.0, 1.0));
 
     // ---- 疾速刀光 + 顿帧高频闪烁裂线 ----
-    float slashAlive = hasBlade * (1.0 - safeRamp(tBurst + 0.02, tBurst + 0.24, u_time));
+    float slashAlive = hasBlade * (1.0 - safeRamp(0.0,0.17,localAge));
     // 顿帧期间刀痕产生强烈紧绷脉动
     float inFreeze   = step(tCutEnd, u_time) * (1.0 - isBurst);
     float freezePulse= mix(1.0, 1.35 + 0.35 * sin(u_time * 95.0), inFreeze);
@@ -1095,7 +1102,7 @@ if (rgl) {
     float hitFlash   = exp(-pow((u_time - tCutEnd) * 28.0, 2.0)) * exp(-absD * 4.5) * 0.75;
 
     // 裂开瞬间沿斜线爆出的高速火星
-    float sparkMask = step(tCutEnd, u_time) * (1.0 - safeRamp(1.76, 1.90, u_time)) * max((1.0-isBurst)*safeRamp(0.58,0.0,absD),frontZone * 0.85);
+    float sparkMask = step(tCutEnd,u_time) * max((1.0-isBurst)*safeRamp(0.58,0.0,absD), max(frontZone,edgeZone*.38)) * (1.0-safeRamp(2.18,2.31,u_time));
     float sparks = (
       sparkStreak(p, vec2(-2.1, -1.9), 9.5, 0.78, u_amb) +
       sparkStreak(p, vec2(1.6, 2.2), 13.0, 0.81, u_amb + 2.7)
@@ -1108,12 +1115,13 @@ if (rgl) {
                   + vec3(0.88, 0.95, 1.00) * mirrorSheet * 1.10
                   + vec3(1.00, 0.88, 0.66) * mirrorFacet * 0.75
                   + vec3(1.00, 0.95, 0.83) * splitSpec * 0.85
+                  + vec3(1.0,.94,.78)*frontZone*.85
                   + vec3(1.00, 0.62, 0.08) * bladeCore * 1.15
                   + vec3(1.00, 0.96, 0.80) * (bladeRazor * 1.75 + hitFlash * 1.2)
                   + vec3(1.00, 0.74, 0.18) * sparks * 2.1;
 
     float aFire  = clamp(curtainA, 0.0, 1.0);
-    float aSlash = clamp(bladeCore * 0.95 + bladeRazor + bladeGlow * 0.65 + hitFlash * 0.8 + mirrorSheet * 0.55 + splitSpec * 0.42 + sparks * 0.92, 0.0, 1.0);
+    float aSlash = clamp(bladeCore * 0.95 + bladeRazor + bladeGlow * 0.65 + hitFlash * 0.8 + mirrorSheet * 0.55 + splitSpec * 0.42 + frontZone*.65 + sparks * 0.92, 0.0, 1.0);
     float outA   = clamp(max(aFire, aSlash), 0.0, 1.0);
 
     vec3 outCol = fireCol * aFire + slashCol * (1.0 - aFire * 0.14);
@@ -1169,7 +1177,7 @@ function tick(now) {
         frame.classList.add('hit-shake');
       }
       // 波前经过大半立绘后再轻微回弹
-      if (!popped && revealTime >= 1.42) {
+      if (!popped && revealTime >= 1.85) {
         popped = true;
         insideEl.classList.add('pop');
       }
