@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 明晦与反光斩实验 V4</title>
+<title>大愿陟遐 · 明晦与反光斩实验 V5</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -144,9 +144,9 @@ body.light .gl-back{mix-blend-mode:normal}
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V4</div>
+      <div class="eyebrow">EFFECTS LAB · V5</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">火属性 V4：刀光先划出完整斜痕，拉链头从右上沿刀痕走向左下。只有经过的那一段才向两边张开，未经过处仍然封闭。明·晦及其余边框不变。</p>
+      <p class="sub">火属性 V5：刀锋从右上劈向左下，火幕紧贴刀锋逐段向两侧烧开，尾部火星收束。不再等待第二个拉链头。明·晦及其他边框不变。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -183,7 +183,7 @@ body.light .gl-back{mix-blend-mode:normal}
       </div>
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V4 · 拉链式刀痕解开；其他属性不变</div>
+    <div class="stage-label" id="hud">V5 · 刀光同步燃烧解幕；其他属性不变</div>
   </div>
 </main>
 
@@ -922,12 +922,8 @@ let revealActive = false;
 let revealTime = 0.0;
 let hitShook = false;
 let popped = false;
-// V4 总时长 2.31 秒：疾斩、顿帧、逐段解开刀痕。
-// 0.00 - 0.19s：完全密封翻腾暗红烈焰
-// 0.19 - 0.29s：刀光仅用 0.10s 极速自右上劈穿至左下（爆发感！）
-// 0.29 - 0.45s：0.16s 顿帧蓄力（刀痕高亮闪烁 + 卡片震屏，火焰仍死锁未裂）
-// 0.45 - 2.31s：拉链头右上至左下，每段火幕独立向两侧卷退。
-const REVEAL_DUR = 2.31;
+// V5: 0.19s 起刀，0.38s 斜斩；每段仅延迟 12ms 后立即燃烧展开，0.99s 结束。
+const REVEAL_DUR = 0.99;
 let autoSlash = false;
 let autoSlashTimer = null;
 
@@ -1036,37 +1032,32 @@ if (rgl) {
     float dPerp = dot(p - startP, perp);
     float absD  = abs(dPerp);
 
-    // ---- 精确节奏：0.19-0.29 极速斩落 | 0.29-0.45 顿帧死锁 | 0.45-1.35 爆发裂开 ----
+    // V5: single moving blade and local burn-dissolve arrival clock.
+    // Concept references (original implementation, no third-party code):
+    // https://github.com/playcanvas/developer-site/blob/main/docs/tutorials/custom-shaders.md
+    // https://github.com/Pixerate/flair
     float tCutStart = 0.19;
-    float tCutEnd   = 0.29; // 仅 0.10 秒极速劈穿！
-    float tBurst    = 0.45; // 顿帧 0.16 秒后瞬间爆开！
-
-    float slashHead = clamp((u_time - tCutStart) / (tCutEnd - tCutStart), 0.0, 1.0);
-    float hasBlade = step(tCutStart, u_time) * step(s, slashHead);
-
-    // 刀光明显的粗细起伏：中段略偏下(s=0.46)剧烈鼓宽放大，右上起手与左下收尾拉成极细针尖！
-    float swell     = pow(max(sin(sU * 3.14159265), 0.0), 1.65) * mix(0.65, 1.35, safeRamp(0.15, 0.55, sU));
-    float bladeHalf = mix(0.0025, 0.078, swell); // 两头 0.0025 针尖，中段放大 31 倍！
-
-    // V4: 拉链头沿原始刀痕推进，每段独立打开；不是横跨画面的扫除波前。
-    float travel = 1.22;
-    float spread = 0.64;
-    float sinceBurst = u_time - tBurst;
-    float zipperHead = clamp(sinceBurst / travel, 0.0, 1.0);
-    float localAge = sinceBurst - sU * travel;
-    float localProgress = clamp(localAge / spread, 0.0, 1.0);
-    float unzipPassed = step(0.0, localAge);
-    float isBurst = step(tBurst, u_time);
-    float openEase = localProgress * localProgress * (3.0 - 2.0 * localProgress);
-    // 先从刀痕产生细缝，随后同一截火幕缓慢向刀痕两侧卷走。
-    // 宽度按画幅计算，最终保证任何比例下都完整显露。
-    float reach = 2.0 * asp / sqrt(1.0 + asp * asp) + 0.20;
-    float openW = reach * openEase;
-    float headDist = (s - zipperHead) * len;
-    float frontZone = exp(-abs(headDist) * 26.0 - absD * 22.0) * isBurst * (1.0-safeRamp(travel,travel+.10,sinceBurst));
-    float edgeZone = exp(-abs(absD-openW)*8.0) * unzipPassed * (1.0-localProgress);
-    vec2 advP = p - perp * sign(dPerp) * (.18*openEase*edgeZone) - dir * (.04*frontZone);
-
+    float travel = 0.38;
+    float tCutEnd = tCutStart + travel;
+    float spread = 0.29;
+    float lag = 0.012;
+    float slashHead = clamp((u_time-tCutStart)/travel,0.0,1.0);
+    float arrival = tCutStart + sU*travel;
+    float bladeAge = u_time-arrival;
+    float localAge = bladeAge-lag;
+    float localProgress = clamp(localAge/spread,0.0,1.0);
+    float hasBlade = step(0.0,bladeAge);
+    float swell = pow(max(sin(sU*3.14159265),0.0),1.65)*mix(.65,1.35,safeRamp(.15,.55,sU));
+    float bladeHalf = mix(.0025,.078,swell);
+    // The blade's own arrival time controls the opening, so there is no second zipper head.
+    // Early displacement is quick; the last flame wisps dissipate gradually.
+    float openEase = 1.0-pow(1.0-localProgress,1.8);
+    float reach = 2.0*asp/sqrt(1.0+asp*asp)+.20;
+    float openW = reach*openEase;
+    float headDist = (s-slashHead)*len;
+    float frontZone = exp(-abs(headDist)*24.0-absD*16.0)*step(tCutStart,u_time)*(1.0-safeRamp(tCutEnd,tCutEnd+.07,u_time));
+    float edgeZone = exp(-abs(absD-openW)*8.0)*step(0.0,localAge)*(1.0-localProgress);
+    vec2 advP = p - perp*sign(dPerp)*(.18*openEase*edgeZone) - dir*(.04*frontZone);
     // 高饱和双层卷曲火海
     vec2 q = vec2(advP.x * 2.3, advP.y * 1.4 - u_amb * 1.65);
     vec2 w1 = vec2(fbm4(q), fbm4(q + vec2(5.2, 1.3) - vec2(0.0, u_amb * 0.90)));
@@ -1077,21 +1068,22 @@ if (rgl) {
     float field = fbm4(q * 1.25 + w2 * 1.90);
     float flameTemp = clamp((field * 0.92 + w1.y * 0.24) * clamp(0.70 - uv.y * 0.34, 0.16, 0.92) * 1.06, 0.0, 0.94);
 
-    // 刀痕之前完整封闭；刀痕之后的两条火焰裂边逐渐向外展开。
-    float edgeNoise = (fbm4(p * 10.5) - 0.5) * 0.075 * safeRamp(0.0,.18,localProgress);
-    float revDist = absD - openW + edgeNoise;
-    float cutMask = safeRamp(-0.045, 0.035, revDist);
-    float openGate = safeRamp(0.0, 0.065, localAge);
-    float curtainA = mix(1.0, cutMask, openGate);
-    float rimAct = openGate * (1.0-safeRamp(.90,1.0,localProgress));
-    float smokeRim = safeRamp(-0.04, 0.06, revDist) * safeRamp(0.22, 0.04, revDist) * rimAct;
-    float hotEdge = exp(-abs(revDist-0.008)*36.0)*rimAct;
+    // Directional burn field: opaque ahead of the blade, opening only behind it.
+    // Fixed noise gives a ragged combustion edge without re-covering revealed pixels.
+    float edgeNoise = (fbm4(p*10.5)-.5)*.075*safeRamp(0.0,.18,localProgress);
+    float revDist = absD-openW+edgeNoise;
+    float cutMask = safeRamp(-.045,.035,revDist);
+    float openGate = safeRamp(0.0,.028,localAge);
+    float curtainA = mix(1.0,cutMask,openGate);
+    float rimAct = openGate*(1.0-safeRamp(.87,1.0,localProgress));
+    float smokeRim = safeRamp(-.04,.06,revDist)*safeRamp(.22,.04,revDist)*rimAct;
+    float hotEdge = exp(-abs(revDist-.008)*36.0)*rimAct;
     vec3 fireCol    = infernoRamp(clamp(flameTemp * (1.0 - smokeRim * 0.50) + hotEdge * 0.62, 0.0, 1.0));
 
     // ---- 疾速刀光 + 顿帧高频闪烁裂线 ----
-    float slashAlive = hasBlade * (1.0 - safeRamp(0.0,0.17,localAge));
+    float slashAlive = hasBlade * (1.0 - safeRamp(.035,.145,bladeAge));
     // 顿帧期间刀痕产生强烈紧绷脉动
-    float inFreeze   = step(tCutEnd, u_time) * (1.0 - isBurst);
+    float inFreeze = step(tCutEnd,u_time)*(1.0-safeRamp(tCutEnd,tCutEnd+.075,u_time));
     float freezePulse= mix(1.0, 1.35 + 0.35 * sin(u_time * 95.0), inFreeze);
 
     float bladeCore  = safeRamp(bladeHalf, bladeHalf * 0.16, absD) * slashAlive;
@@ -1102,7 +1094,7 @@ if (rgl) {
     float hitFlash   = exp(-pow((u_time - tCutEnd) * 28.0, 2.0)) * exp(-absD * 4.5) * 0.75;
 
     // 裂开瞬间沿斜线爆出的高速火星
-    float sparkMask = step(tCutEnd,u_time) * max((1.0-isBurst)*safeRamp(0.58,0.0,absD), max(frontZone,edgeZone*.38)) * (1.0-safeRamp(2.18,2.31,u_time));
+    float sparkMask = max(frontZone,edgeZone*.52)*(1.0-safeRamp(.86,.99,u_time));
     float sparks = (
       sparkStreak(p, vec2(-2.1, -1.9), 9.5, 0.78, u_amb) +
       sparkStreak(p, vec2(1.6, 2.2), 13.0, 0.81, u_amb + 2.7)
@@ -1110,7 +1102,7 @@ if (rgl) {
 
     float mirrorSheet = exp(-absD / max(bladeHalf * 1.18, 0.012)) * slashAlive * (0.18 + 0.92 * pow(swell, 1.12));
     float mirrorFacet = (1.0 - safeRamp(0.0, max(bladeHalf * 1.48, 0.012), absD)) * slashAlive * step(0.0, dPerp);
-    float splitSpec = exp(-abs(revDist) * 22.0) * rimAct * (0.38 + 0.62 * swell);
+    float splitSpec = exp(-abs(revDist)*22.0)*rimAct*(.38+.62*swell);
     vec3 slashCol = vec3(1.00, 0.34, 0.02) * bladeGlow
                   + vec3(0.88, 0.95, 1.00) * mirrorSheet * 1.10
                   + vec3(1.00, 0.88, 0.66) * mirrorFacet * 0.75
@@ -1122,12 +1114,11 @@ if (rgl) {
 
     float aFire  = clamp(curtainA, 0.0, 1.0);
     float aSlash = clamp(bladeCore * 0.95 + bladeRazor + bladeGlow * 0.65 + hitFlash * 0.8 + mirrorSheet * 0.55 + splitSpec * 0.42 + frontZone*.65 + sparks * 0.92, 0.0, 1.0);
-    float outA   = clamp(max(aFire, aSlash), 0.0, 1.0);
-
-    vec3 outCol = fireCol * aFire + slashCol * (1.0 - aFire * 0.14);
-    outCol = clamp(outCol, 0.0, 1.55);
-    outCol = outCol / (1.0 + outCol * 0.22);
-    fragColor = vec4(outCol * outA, outA);
+    float outA = aSlash + aFire*(1.0-aSlash);
+    vec3 glowCol = clamp(slashCol / max(aSlash,.001),0.0,1.55);
+    glowCol = glowCol/(1.0+glowCol*.22);
+    vec3 outCol = fireCol*aFire*(1.0-aSlash)+glowCol*aSlash;
+    fragColor = vec4(min(outCol,vec3(outA)),outA);
   }`;
   const mkR = (t, src) => { const sh = rgl.createShader(t); rgl.shaderSource(sh, src); rgl.compileShader(sh); if (!rgl.getShaderParameter(sh, rgl.COMPILE_STATUS)) console.error(rgl.getShaderInfoLog(sh)); return sh; };
   const rPr = rgl.createProgram();
@@ -1146,8 +1137,9 @@ if (rgl) {
 }
 
 let tAcc = 0, last = performance.now();
+document.addEventListener('visibilitychange',()=>{last=performance.now();});
 function tick(now) {
-  const dt = Math.min((now - last) / 1000, 0.05); last = now; if(document.hidden){requestAnimationFrame(tick);return;} tAcc += dt;
+  const realDt = Math.max(0,(now-last)/1000); const dt = Math.min(realDt,0.05); last=now; if(document.hidden){requestAnimationFrame(tick);return;} tAcc+=dt;
   const dpr = Math.min(window.devicePixelRatio || 1, innerWidth <= 600 ? 1.15 : 1.5);
   if (!pointerActive) {
     targetX = Math.sin(tAcc * 0.55) * 0.55;
@@ -1170,14 +1162,14 @@ function tick(now) {
     if (rCanvas.width !== rw || rCanvas.height !== rh) { rCanvas.width = rw; rCanvas.height = rh; }
     rgl.viewport(0, 0, rw, rh);
     if (revealActive) {
-      revealTime += dt;
+      revealTime += realDt;
       // 顿帧瞬间触发卡片微震
-      if (!hitShook && revealTime >= 0.29) {
+      if (!hitShook && revealTime >= 0.57) {
         hitShook = true;
         frame.classList.add('hit-shake');
       }
       // 波前经过大半立绘后再轻微回弹
-      if (!popped && revealTime >= 1.85) {
+      if (!popped && revealTime >= 0.79) {
         popped = true;
         insideEl.classList.add('pop');
       }
