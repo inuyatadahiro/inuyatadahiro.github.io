@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 全属性登场实验 V7.2 · 精神系独立画布</title>
+<title>大愿陟遐 · 全属性登场实验 V7.3 · 精神系材质精修</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -146,9 +146,9 @@ body.light .gl-back{mix-blend-mode:normal}
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V7.2</div>
+      <div class="eyebrow">EFFECTS LAB · V7.3</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">精神系 V7.2：切换「精神」，点击重播。紫绿幻象覆盖立绘，触手与竖瞳随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
+      <p class="sub">精神系 V7.3：切换「精神」，点击重播。紫绿幻象覆盖立绘，立体湿润虹膜与有机触须随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -187,7 +187,7 @@ body.light .gl-back{mix-blend-mode:normal}
       <canvas class="fx-reveal psychic-overlay" id="psychic2d" aria-hidden="true"></canvas>
       <canvas class="fx-slash-sparks" id="slashSparks" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V7.2 · 精神系独立 Canvas2D 画布</div>
+    <div class="stage-label" id="hud">V7.3 · 精神系独立 Canvas2D 画布</div>
   </div>
 </main>
 
@@ -1006,6 +1006,104 @@ function psiHash(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math
 function psiNoise(x,y){const X=Math.floor(x),Y=Math.floor(y),a=x-X,b=y-Y,u=a*a*(3-2*a),v=b*b*(3-2*b);return (psiHash(X,Y)*(1-u)+psiHash(X+1,Y)*u)*(1-v)+(psiHash(X,Y+1)*(1-u)+psiHash(X+1,Y+1)*u)*v;}
 function psiFB(x,y){return .57*psiNoise(x,y)+.28*psiNoise(x*2.13+9,y*2.13)+.15*psiNoise(x*4.3,y*4.3+7);}
 function psiRamp(a,b,x){const z=Math.max(0,Math.min(1,(x-a)/(b-a)));return z*z*(3-2*z);}
+
+/* Original CPU raster material; references: procedural-eyeball-shader (MIT), Tentacle Arm (MIT).
+   No external shaders, assets, dependencies or copied source. */
+const psiEyeTextures=[];
+function psiIrisTexture(id){
+  if(psiEyeTextures[id])return psiEyeTextures[id];
+  const c=document.createElement('canvas');c.width=c.height=192;
+  const ctx=c.getContext('2d'),im=ctx.createImageData(192,192),a=im.data;
+  const sat=x=>Math.max(0,Math.min(1,x));
+  for(let j=0;j<192;j++)for(let i=0;i<192;i++){
+    const x=(i+.5)/96-1,y=(j+.5)/96-1,r=Math.hypot(x,y),theta=Math.atan2(y,x),k=(j*192+i)*4;
+    if(r>1.01)continue;
+    const ang=(theta+Math.PI)/(2*Math.PI),u=ang*112;
+    const warp=3.0*psiNoise(x*8+id,y*8)+1.6*Math.sin(r*13+theta*4);
+    const fiber=psiNoise(u+warp,r*5+id),fine=psiNoise(u*2.8+warp,r*12+3);
+    const crypt=psiFB(x*18+id*4,y*18)*psiRamp(.15,.35,r);
+    const coll=Math.exp(-Math.pow((r-.43-.035*Math.sin(theta*13))/.075,2));
+    const ring=psiRamp(.77,.98,r),bright=.28+.52*fiber+.20*fine;
+    const nZ=Math.sqrt(Math.max(0,1-r*r)),light=.52+.48*sat(-x*.30-y*.45+nZ*.65);
+    const pupil=1-psiRamp(.085,.14,Math.abs(x)+.13*Math.pow(Math.abs(y),3));
+    const pupilMask=pupil*(1-psiRamp(.65,.85,Math.abs(y)));
+    let R=(20+88*bright+36*coll+40*crypt)*light,G=(55+128*bright+30*coll-30*crypt)*light,B=(39+60*fine+45*crypt)*light;
+    R=R*(1-ring*.82)*(1-pupilMask)+9*pupilMask;
+    G=G*(1-ring*.86)*(1-pupilMask)+6*pupilMask;
+    B=B*(1-ring*.70)*(1-pupilMask)+17*pupilMask;
+    a[k]=R;a[k+1]=G;a[k+2]=B;a[k+3]=255*(1-psiRamp(.98,1.01,r));
+  }
+  ctx.putImageData(im,0,0);psiEyeTextures[id]=c;return c;
+}
+function psiTube(c,pts,id){
+  // Shade a round, tapered tube in local normal coordinates, not a flat ribbon.
+  // Each cross section has its own light direction and organic skin pattern.
+  const edges=pts.map((p,j)=>{
+    const a=pts[Math.max(0,j-1)],b=pts[Math.min(pts.length-1,j+1)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+    return {x:p[0],y:p[1],r:p[2],nx:-dy/l,ny:dx/l};
+  });
+  const point=(p,v)=>[p.x+p.nx*p.r*v,p.y+p.ny*p.r*v];
+  c.save();
+  c.beginPath();edges.forEach((p,j)=>j?c.lineTo(...point(p,-1)):c.moveTo(...point(p,-1)));
+  for(let j=edges.length-1;j>=0;j--)c.lineTo(...point(edges[j],1));c.closePath();
+  c.fillStyle='rgba(8,3,19,.5)';c.shadowColor='rgba(4,0,10,.75)';c.shadowBlur=7;c.shadowOffsetX=2;c.shadowOffsetY=3;c.fill();c.shadowBlur=0;c.shadowOffsetX=c.shadowOffsetY=0;c.clip();
+  for(let j=0;j<edges.length-1;j++){
+    const a=edges[j],b=edges[j+1],u=j/(edges.length-1),n=psiNoise(u*23,id*3);
+    const g=c.createLinearGradient(...point(a,-1),...point(a,1));
+    const green=id%3===0;
+    for(const v of [-1,-.82,-.52,-.22,.08,.38,.68,.88,1]){
+      const z=Math.sqrt(Math.max(0,1-v*v));
+      const diffuse=Math.max(0,z*.70-v*.40);
+      const spec=Math.pow(Math.max(0,z*.88-v*.46),16)*(.55+.45*n);
+      const pores=.77+.23*psiNoise(u*54,v*7+id);
+      const fold=.72+.28*Math.sin(u*56+id+v*2)**2;
+      const base=green?[16,57,47]:[43,19,72];
+      const lit=green?[58,147,108]:[110,67,151];
+      const rgb=base.map((x,k)=>Math.round((x+lit[k]*diffuse*.65)*pores*fold+spec*[108,139,128][k]));
+      g.addColorStop((v+1)*.5,'rgb('+rgb.join(',')+')');
+    }
+    c.fillStyle=g;c.beginPath();c.moveTo(...point(a,-1));c.lineTo(...point(b,-1));c.lineTo(...point(b,1));c.lineTo(...point(a,1));c.closePath();c.fill();
+    // slight longitudinal overlap prevents antialias cracks between cross-sections
+    if(j>0){c.strokeStyle=g;c.lineWidth=.85;c.beginPath();c.moveTo(...point(a,-1));c.lineTo(...point(a,1));c.stroke();}
+    if(j%5===1&&a.r>2){
+      const side=.35+.27*psiHash(j,id),p=point(a,side);
+      c.fillStyle=green?'rgba(161,232,174,.16)':'rgba(191,137,223,.15)';
+      c.beginPath();c.ellipse(p[0],p[1],Math.max(.6,a.r*.13),Math.max(.45,a.r*.23),Math.atan2(a.ny,a.nx),0,Math.PI*2);c.fill();
+    }
+  }
+  c.restore();
+}
+function psiEye(c,x,y,r,open,close,t,id){
+  const rh=r*.55*open;
+  if(rh<.35)return;
+  c.save();c.translate(x,y);c.rotate(.18*Math.sin(id*2.1));c.globalAlpha=close;
+  const aperture=()=>{c.beginPath();c.moveTo(-r,0);c.bezierCurveTo(-r*.55,-rh*1.40,r*.45,-rh*1.36,r,0);c.bezierCurveTo(r*.52,rh*1.08,-r*.50,rh*1.25,-r,0);c.closePath();};
+  // Deep socket and fleshy eyelids surround the reflective globe.
+  c.save();c.scale(1.17,1.33);aperture();c.shadowColor='rgba(4,0,12,.8)';c.shadowBlur=r*.29;c.fillStyle='#160a25';c.fill();c.restore();
+  aperture();c.save();c.clip();
+  const g=c.createRadialGradient(-r*.2,-rh*.48,r*.05,0,0,r*1.05);
+  g.addColorStop(0,'#c0caba');g.addColorStop(.39,'#899f8e');g.addColorStop(.70,'#4e6264');g.addColorStop(1,'#26192e');c.fillStyle=g;c.fillRect(-r,-rh*2,r*2,rh*4);
+  // sparse branching purple capillaries
+  for(let i=0;i<12;i++){
+    const side=i%2?1:-1,yy=(psiHash(i,id+3)-.5)*rh*1.35;
+    c.strokeStyle='rgba(79,35,82,.32)';c.lineWidth=.45+psiHash(i,id+4)*.5;
+    c.beginPath();c.moveTo(side*r,yy);c.quadraticCurveTo(side*r*.75,yy+Math.sin(i)*rh*.32,side*r*.54,yy*.38);c.stroke();
+  }
+  const ix=Math.sin(t*3.8+id)*r*.12,iy=Math.cos(t*2.9+id)*r*.07,ir=r*.59;
+  c.drawImage(psiIrisTexture(id),ix-ir,iy-ir,ir*2,ir*2);
+  const shade=c.createLinearGradient(0,-rh,0,rh);shade.addColorStop(0,'rgba(15,3,27,.83)');shade.addColorStop(.30,'rgba(18,5,26,.08)');shade.addColorStop(.65,'rgba(15,3,25,0)');shade.addColorStop(1,'rgba(12,4,24,.73)');c.fillStyle=shade;c.fillRect(-r,-rh*2,r*2,rh*4);
+  // Corneal highlight has a different motion from the iris.
+  const gloss=c.createRadialGradient(-r*.20,-rh*.48,0,-r*.20,-rh*.48,r*.24);
+  gloss.addColorStop(0,'rgba(240,255,237,.88)');gloss.addColorStop(.24,'rgba(218,255,230,.38)');gloss.addColorStop(1,'rgba(200,255,225,0)');c.fillStyle=gloss;c.fillRect(-r,-rh*2,r*2,rh*4);
+  c.fillStyle='rgba(235,255,239,.83)';c.beginPath();c.ellipse(-r*.21,-rh*.43,r*.071,r*.035,-.36,0,Math.PI*2);c.fill();
+  c.restore();
+  // Moist eyelid, not a uniform vector outline.
+  c.beginPath();c.moveTo(-r,0);c.bezierCurveTo(-r*.55,-rh*1.4,r*.45,-rh*1.36,r,0);c.strokeStyle='rgba(18,5,32,.92)';c.lineWidth=Math.max(1,r*.095);c.stroke();
+  c.beginPath();c.moveTo(-r*.80,rh*.23);c.quadraticCurveTo(0,rh*.98,r*.77,rh*.24);c.strokeStyle='rgba(158,174,146,.40)';c.lineWidth=Math.max(.65,r*.043);c.stroke();
+  c.restore();
+}
+
 function drawPsychicCover(t){
   if(!px)return false;
   const w=pc.clientWidth,h=pc.clientHeight;if(w<1||h<1)return false;
@@ -1026,24 +1124,25 @@ function drawPsychicCover(t){
   }
   tc.putImageData(img,0,0);mc.putImageData(mask,0,0);
   px.setTransform(d,0,0,d,0,0);px.globalCompositeOperation='source-over';px.globalAlpha=1;px.clearRect(0,0,w,h);px.drawImage(texture,0,0,w,h);
-  // Organic tendrils: tapered filled silhouettes, with a dim jade rim.
-  for(let i=0;i<7;i++){
-    const x=(i+.5)/7*w,seed=psiHash(i,14),end=h*(.65+.43*seed),base=h*(-.09+seed*.17),pts=[];
-    for(let j=0;j<=36;j++){const u=j/36,y=base+(end-base)*u,xx=x+Math.sin(u*5.4+i*1.9+t*2.2)*w*(.065+.035*seed)+Math.sin(u*10+i)*w*.024;const r=(.019+.019*seed)*w*Math.pow(1-u,.7)+.6;pts.push([xx,y,r]);}
-    px.beginPath();for(let j=0;j<pts.length;j++){const [x,y,r]=pts[j];if(j===0)px.moveTo(x-r,y);else px.lineTo(x-r,y);}for(let j=pts.length-1;j>=0;j--){const [x,y,r]=pts[j];px.lineTo(x+r,y);}px.closePath();
-    px.fillStyle=i%2?'#29113f':'#163b36';px.fill();px.strokeStyle=i%2?'rgba(152,88,205,.52)':'rgba(88,197,135,.48)';px.lineWidth=1;px.stroke();
+
+  // Layered, shaded tendrils have depth, uneven taper and wet skin.
+  for(const i of [1,5,0,4,2,6,3]){
+    const seed=psiHash(i,14),x=(i+.5)/7*w;
+    const base=h*(-.12+seed*.22),end=h*(.62+.46*seed),pts=[];
+    for(let j=0;j<=64;j++){
+      const u=j/64,y=base+(end-base)*u;
+      const xx=x+Math.sin(u*5.4+i*1.9+t*1.65)*w*(.078+.055*seed)*(.55+.45*u)+Math.sin(u*11+i-t*.74)*w*.027;
+      const r=(.029+.033*seed)*w*Math.pow(1-u,.76)*(.86+.14*Math.sin(u*18+i)**2)+.45;
+      pts.push([xx,y,r]);
+    }
+    psiTube(px,pts,i);
   }
   for(const [i,e] of [[.28,.20],[.72,.35],[.40,.51],[.19,.72],[.72,.83]].entries()){
-    const [ex,ey]=e,close=1-psiRamp(ey-.17,ey-.015,front),blink=1-.82*Math.exp(-Math.pow((t-.13-.035*i)*35,2)),op=close*blink;
-    if(op<.035)continue;const r=w*(.10+.036*psiHash(i,3)),rh=r*.47*op;
-    px.save();px.translate(ex*w,ey*h);px.rotate(.21*Math.sin(i*2.1));px.globalAlpha=close;
-    px.beginPath();px.moveTo(-r,0);px.quadraticCurveTo(0,-rh*2,r,0);px.quadraticCurveTo(0,rh*2,-r,0);px.closePath();
-    px.fillStyle='#718e75';px.fill();px.strokeStyle='#301643';px.lineWidth=2;px.stroke();px.clip();
-    const ix=Math.sin(t*4+i)*r*.14,iy=Math.cos(t*3+i)*r*.07;
-    const gr=px.createRadialGradient(ix,iy,0,ix,iy,r*.56);gr.addColorStop(0,'#d6f4a1');gr.addColorStop(.45,'#77d88d');gr.addColorStop(.8,'#287950');gr.addColorStop(1,'#172a36');
-    px.fillStyle=gr;px.beginPath();px.arc(ix,iy,r*.56,0,Math.PI*2);px.fill();px.strokeStyle='rgba(31,69,51,.55)';px.lineWidth=.65;
-    for(let k=0;k<22;k++){const a=k*Math.PI/11;px.beginPath();px.moveTo(ix+Math.cos(a)*r*.2,iy+Math.sin(a)*r*.2);px.lineTo(ix+Math.cos(a)*r*.51,iy+Math.sin(a)*r*.51);px.stroke();}
-    px.fillStyle='#170d26';px.beginPath();px.ellipse(ix,iy,r*.09,r*.49,0,0,Math.PI*2);px.fill();px.fillStyle='#e6ffda';px.beginPath();px.arc(ix-r*.15,iy-r*.19,r*.065,0,Math.PI*2);px.fill();px.restore();
+    const [ex,ey]=e,close=1-psiRamp(ey-.17,ey-.015,front);
+    const blink=1-.82*Math.exp(-Math.pow((t-.13-.035*i)*35,2)),op=close*blink;
+    if(op<.035)continue;
+    const r=w*(.102+.029*psiHash(i,3));
+    psiEye(px,ex*w,ey*h,r,op,close,t,i);
   }
   px.globalAlpha=1;px.globalCompositeOperation='destination-in';px.drawImage(maskCanvas,0,0,w,h);px.globalCompositeOperation='source-over';
   return true;
@@ -1082,7 +1181,7 @@ function triggerReveal() {
   revealTime = 0.0;
   revealKind=curBorder==='psychic'?'psychic':'fire';
   clearPsychicCover();
-  if(revealKind==='psychic'){makePsychicDust();pc.classList.add('on');const ok=drawPsychicCover(0);const a=ok?px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3]:0;hud.textContent='V7.2 · 精神系 Canvas2D · '+pc.width+' × '+pc.height+' · alpha '+a;}else makeEmbers();clearSlashSparks();
+  if(revealKind==='psychic'){makePsychicDust();pc.classList.add('on');const ok=drawPsychicCover(0);const a=ok?px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3]:0;hud.textContent='V7.3 · 精神系 Canvas2D · '+pc.width+' × '+pc.height+' · alpha '+a;}else makeEmbers();clearSlashSparks();
   hitShook = false;
   popped = false;
   frame.classList.remove('hit-shake');
@@ -1460,7 +1559,7 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 // Hold an opaque initial frame in diagnostic mode, to distinguish layout from animation.
-if(new URLSearchParams(location.search).has('psycheck')){document.querySelector('[data-b="psychic"]').click();pc.classList.add('on');drawPsychicCover(0);hud.textContent='V7.2 静态覆盖检测 · '+pc.width+' × '+pc.height+' · alpha '+px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3];}
+if(new URLSearchParams(location.search).has('psycheck')){document.querySelector('[data-b="psychic"]').click();pc.classList.add('on');drawPsychicCover(0);hud.textContent='V7.3 静态覆盖检测 · '+pc.width+' × '+pc.height+' · alpha '+px.getImageData(Math.floor(pc.width/2),Math.floor(pc.height/2),1,1).data[3];}
 </script>
 </body>
 </html>
