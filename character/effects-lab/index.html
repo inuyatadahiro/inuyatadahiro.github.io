@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 明晦与反光斩实验 V5</title>
+<title>大愿陟遐 · 明晦与反光斩实验 V6</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -138,15 +138,16 @@ body.light .gl-back{mix-blend-mode:normal}
   .frame{height:400px;width:calc(100% - 92px)}
 }
 .inside{inset:0;clip-path:var(--gem-poly)}.inside .test-portrait{width:100%;height:100%;object-fit:cover;object-position:68% 50%;display:block}.inside .portrait-caption,.inside span{display:none}.inside.pop .test-portrait{animation:portraitSettle .38s cubic-bezier(.2,.8,.2,1)}@keyframes portraitSettle{from{transform:scale(1.035)}to{transform:scale(1)}}
+.fx-slash-sparks{position:absolute;inset:-48px;width:calc(100% + 96px);height:calc(100% + 96px);z-index:8;pointer-events:none;display:block}
 </style>
 </head>
 <body data-elem="fire">
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V5</div>
+      <div class="eyebrow">EFFECTS LAB · V6</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">火属性 V5：刀锋从右上劈向左下，火幕紧贴刀锋逐段向两侧烧开，尾部火星收束。不再等待第二个拉链头。明·晦及其他边框不变。</p>
+      <p class="sub">火属性 V6：银白刀锋疾速划过并完全消失，随后火幕沿同一刀痕从右上向左下逐段消散，独立火星向两侧飞溅。明·晦及其他边框不变。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -182,8 +183,9 @@ body.light .gl-back{mix-blend-mode:normal}
         <span id="insideHint">选择火属性，点击重播观察显露过程</span>
       </div>
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
+      <canvas class="fx-slash-sparks" id="slashSparks" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V5 · 刀光同步燃烧解幕；其他属性不变</div>
+    <div class="stage-label" id="hud">V6 · 银白刀光收锋 → 火幕沿刀痕退散 → 火星飞溅</div>
   </div>
 </main>
 
@@ -228,7 +230,7 @@ let targetX = 0.25, targetY = 0.25, curX = 0.25, curY = 0.25, pointerActive = fa
 
 document.querySelectorAll('#borderBar button').forEach(b => b.onclick = () => {
   curBorder = b.dataset.b;
-  revealActive=false; if(rgl){rgl.clearColor(0,0,0,0);rgl.clear(rgl.COLOR_BUFFER_BIT);} frame.classList.remove('hit-shake'); insideEl.classList.remove('pop');
+  revealActive=false; clearSlashSparks(); if(rgl){rgl.clearColor(0,0,0,0);rgl.clear(rgl.COLOR_BUFFER_BIT);} frame.classList.remove('hit-shake'); insideEl.classList.remove('pop');
   document.body.dataset.elem = curBorder;
   document.querySelectorAll('#borderBar button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 });
@@ -922,15 +924,77 @@ let revealActive = false;
 let revealTime = 0.0;
 let hitShook = false;
 let popped = false;
-// V5: 0.19s 起刀，0.38s 斜斩；每段仅延迟 12ms 后立即燃烧展开，0.99s 结束。
-const REVEAL_DUR = 0.99;
+// V6: 0.13–0.30s 刀光，0.30–0.37s 收锋；0.38s 起火幕沿原斩痕散开，火星独立飞散。
+const REVEAL_DUR = 1.42;
 let autoSlash = false;
 let autoSlashTimer = null;
+
+
+const slashCanvas=document.getElementById('slashSparks');
+const slashCtx=slashCanvas.getContext('2d');
+let embers=[];
+function makeEmbers(){
+  // Each particle is born once along the cut and follows its own ballistic path.
+  let seed=92317;
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  embers=Array.from({length:76},(_,i)=>{
+    const u=.04+rnd()*.92, side=i%2===0?1:-1;
+    return {u,side,birth:.38+u*.32+rnd()*.12,life:.32+rnd()*.36,speed:62+rnd()*142,along:(rnd()-.5)*90,up:22+rnd()*80,size:.55+rnd()*1.25,heat:rnd()};
+  });
+}
+function drawSlashSparks(t,dpr){
+  if(!slashCtx)return;
+  const cw=slashCanvas.clientWidth,ch=slashCanvas.clientHeight;
+  const bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);
+  if(slashCanvas.width!==bw||slashCanvas.height!==bh){slashCanvas.width=bw;slashCanvas.height=bh;}
+  const c=slashCtx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
+  const w=cw-96,h=ch-96,ox=48,oy=48;
+  if(w<=0||h<=0)return;
+  const ax=ox+w*1.02,ay=oy-h*.02,bx=ox-w*.02,by=oy+h*1.02;
+  const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),tx=dx/len,ty=dy/len,nx=-ty,ny=tx;
+  const clamp=(x)=>Math.max(0,Math.min(1,x));
+  const ease=(x)=>{x=clamp(x);return x*x*(3-2*x);};
+  // Clean silver slash: tightly bounded tapered silhouette, no additive orange bloom.
+  if(t>=.13&&t<.37){
+    const head=clamp((t-.13)/.17);
+    const tail=clamp((t-.13-.065)/.17);
+    const fade=1-ease((t-.30)/.07);
+    c.save();
+    c.beginPath();c.moveTo(ox+18,oy);c.lineTo(ox+w-44,oy);c.lineTo(ox+w,oy+44);c.lineTo(ox+w,oy+h-18);c.lineTo(ox+w-18,oy+h);c.lineTo(ox+44,oy+h);c.lineTo(ox,oy+h-44);c.lineTo(ox,oy+18);c.closePath();c.clip();
+    if(head>tail){
+      const a=tail,b=head,mid=a+(b-a)*.5;
+      const width=1.8+Math.min(w,h)*.012;
+      const P=(u,v)=>[ax+dx*u+nx*v,ay+dy*u+ny*v];
+      c.globalAlpha=fade;
+      c.beginPath();c.moveTo(...P(a,0));c.quadraticCurveTo(...P(mid,width*1.35),...P(b,0));c.quadraticCurveTo(...P(mid,-width*.62),...P(a,0));c.closePath();
+      const g=c.createLinearGradient(...P(mid,-width),...P(mid,width));g.addColorStop(0,'#a2b9cc');g.addColorStop(.40,'#ffffff');g.addColorStop(.64,'#fdfefe');g.addColorStop(1,'#cbd8e5');c.fillStyle=g;c.fill();
+      c.beginPath();c.moveTo(...P(a,0));c.lineTo(...P(b,0));c.strokeStyle='#ffffff';c.lineWidth=.8;c.stroke();
+    }
+    c.restore();
+  }
+  // Sparks travel away from the cut instead of being glued to its glow.
+  for(const e of embers){
+    const age=t-e.birth;if(age<0||age>=e.life)continue;
+    const f=age/e.life,fade=(1-f)*(1-f)*Math.min(1,age/.015);
+    const drag=(1-Math.exp(-age*2.6))/2.6;
+    const vx=nx*e.side*e.speed+tx*e.along,vy=ny*e.side*e.speed+ty*e.along-e.up;
+    const x=ax+dx*e.u+vx*drag,y=ay+dy*e.u+vy*drag+44*age*age;
+    const tail=.016+.012*e.heat;
+    const x2=x-vx*Math.exp(-age*2.6)*tail,y2=y2Safe(y,vy,age,tail);
+    c.globalAlpha=fade;c.strokeStyle=e.heat>.62?'#fff1b5':'#ff8a35';c.lineWidth=e.size;c.lineCap='round';
+    c.beginPath();c.moveTo(x2,y2);c.lineTo(x,y);c.stroke();
+    c.fillStyle='#fff3cf';c.beginPath();c.arc(x,y,Math.max(.42,e.size*.37),0,Math.PI*2);c.fill();
+  }
+  c.globalAlpha=1;
+}
+function y2Safe(y,vy,age,tail){return y-(vy*Math.exp(-age*2.6)+88*age)*tail;}
+function clearSlashSparks(){if(slashCtx){slashCtx.setTransform(1,0,0,1,0,0);slashCtx.clearRect(0,0,slashCanvas.width,slashCanvas.height);}}
 
 function triggerReveal() {
   if (document.hidden || !rU) return;
   revealActive = true;
   revealTime = 0.0;
+  makeEmbers();clearSlashSparks();
   hitShook = false;
   popped = false;
   frame.classList.remove('hit-shake');
@@ -1032,32 +1096,17 @@ if (rgl) {
     float dPerp = dot(p - startP, perp);
     float absD  = abs(dPerp);
 
-    // V5: single moving blade and local burn-dissolve arrival clock.
-    // Concept references (original implementation, no third-party code):
-    // https://github.com/playcanvas/developer-site/blob/main/docs/tutorials/custom-shaders.md
-    // https://github.com/Pixerate/flair
-    float tCutStart = 0.19;
-    float travel = 0.38;
-    float tCutEnd = tCutStart + travel;
-    float spread = 0.29;
-    float lag = 0.012;
-    float slashHead = clamp((u_time-tCutStart)/travel,0.0,1.0);
-    float arrival = tCutStart + sU*travel;
-    float bladeAge = u_time-arrival;
-    float localAge = bladeAge-lag;
-    float localProgress = clamp(localAge/spread,0.0,1.0);
-    float hasBlade = step(0.0,bladeAge);
-    float swell = pow(max(sin(sU*3.14159265),0.0),1.65)*mix(.65,1.35,safeRamp(.15,.55,sU));
-    float bladeHalf = mix(.0025,.078,swell);
-    // The blade's own arrival time controls the opening, so there is no second zipper head.
-    // Early displacement is quick; the last flame wisps dissipate gradually.
-    float openEase = 1.0-pow(1.0-localProgress,1.8);
-    float reach = 2.0*asp/sqrt(1.0+asp*asp)+.20;
-    float openW = reach*openEase;
-    float headDist = (s-slashHead)*len;
-    float frontZone = exp(-abs(headDist)*24.0-absD*16.0)*step(tCutStart,u_time)*(1.0-safeRamp(tCutEnd,tCutEnd+.07,u_time));
-    float edgeZone = exp(-abs(absD-openW)*8.0)*step(0.0,localAge)*(1.0-localProgress);
-    vec2 advP = p - perp*sign(dPerp)*(.18*openEase*edgeZone) - dir*(.04*frontZone);
+    // V6: fire curtain only. The silver blade is a separate, short-lived Canvas2D layer.
+    // First slash finishes completely; then the fire unzips from the same diagonal.
+    float arrival = 0.38 + sU * 0.32;
+    float localAge = u_time - arrival;
+    float localProgress = clamp(localAge / 0.53, 0.0, 1.0);
+    float openEase = 1.0 - pow(1.0-localProgress, 1.45);
+    float reach = 2.0 * asp / sqrt(1.0+asp*asp) + 0.24;
+    float openW = reach * openEase;
+    float edgeZone = exp(-abs(absD-openW)*7.0)*step(0.0,localAge)*(1.0-localProgress);
+    // Flow rolls away from the cut, retaining the original domain-warped flame material.
+    vec2 advP = p - perp*sign(dPerp)*(.29*openEase*edgeZone);
     // 高饱和双层卷曲火海
     vec2 q = vec2(advP.x * 2.3, advP.y * 1.4 - u_amb * 1.65);
     vec2 w1 = vec2(fbm4(q), fbm4(q + vec2(5.2, 1.3) - vec2(0.0, u_amb * 0.90)));
@@ -1068,57 +1117,20 @@ if (rgl) {
     float field = fbm4(q * 1.25 + w2 * 1.90);
     float flameTemp = clamp((field * 0.92 + w1.y * 0.24) * clamp(0.70 - uv.y * 0.34, 0.16, 0.92) * 1.06, 0.0, 0.94);
 
-    // Directional burn field: opaque ahead of the blade, opening only behind it.
-    // Fixed noise gives a ragged combustion edge without re-covering revealed pixels.
-    float edgeNoise = (fbm4(p*10.5)-.5)*.075*safeRamp(0.0,.18,localProgress);
+    // Narrow irregular flame edge; no silver highlight mixed into the curtain.
+    float edgeNoise = (fbm4(p*10.5)-.5)*.105*safeRamp(0.0,.14,localProgress);
     float revDist = absD-openW+edgeNoise;
-    float cutMask = safeRamp(-.045,.035,revDist);
-    float openGate = safeRamp(0.0,.028,localAge);
+    float cutMask = safeRamp(-.065,.055,revDist);
+    float openGate = safeRamp(0.0,.036,localAge);
     float curtainA = mix(1.0,cutMask,openGate);
-    float rimAct = openGate*(1.0-safeRamp(.87,1.0,localProgress));
-    float smokeRim = safeRamp(-.04,.06,revDist)*safeRamp(.22,.04,revDist)*rimAct;
-    float hotEdge = exp(-abs(revDist-.008)*36.0)*rimAct;
+    float rimAct = openGate*(1.0-safeRamp(.84,1.0,localProgress));
+    float smokeRim = safeRamp(-.04,.07,revDist)*safeRamp(.24,.04,revDist)*rimAct;
+    float hotEdge = exp(-abs(revDist-.018)*18.0)*rimAct*.45;
     vec3 fireCol    = infernoRamp(clamp(flameTemp * (1.0 - smokeRim * 0.50) + hotEdge * 0.62, 0.0, 1.0));
 
-    // ---- 疾速刀光 + 顿帧高频闪烁裂线 ----
-    float slashAlive = hasBlade * (1.0 - safeRamp(.035,.145,bladeAge));
-    // 顿帧期间刀痕产生强烈紧绷脉动
-    float inFreeze = step(tCutEnd,u_time)*(1.0-safeRamp(tCutEnd,tCutEnd+.075,u_time));
-    float freezePulse= mix(1.0, 1.35 + 0.35 * sin(u_time * 95.0), inFreeze);
-
-    float bladeCore  = safeRamp(bladeHalf, bladeHalf * 0.16, absD) * slashAlive;
-    float bladeRazor = exp(-absD / max(bladeHalf * 0.30, 0.003)) * slashAlive * freezePulse;
-    float bladeGlow  = exp(-absD / max(bladeHalf * 2.1, 0.014)) * slashAlive * 0.72;
-
-    // 极短顿帧微闪（只在刀锋刚停住的 0.06s 瞬间提亮刀线周围，不洗白全屏）
-    float hitFlash   = exp(-pow((u_time - tCutEnd) * 28.0, 2.0)) * exp(-absD * 4.5) * 0.75;
-
-    // 裂开瞬间沿斜线爆出的高速火星
-    float sparkMask = max(frontZone,edgeZone*.52)*(1.0-safeRamp(.86,.99,u_time));
-    float sparks = (
-      sparkStreak(p, vec2(-2.1, -1.9), 9.5, 0.78, u_amb) +
-      sparkStreak(p, vec2(1.6, 2.2), 13.0, 0.81, u_amb + 2.7)
-    ) * sparkMask;
-
-    float mirrorSheet = exp(-absD / max(bladeHalf * 1.18, 0.012)) * slashAlive * (0.18 + 0.92 * pow(swell, 1.12));
-    float mirrorFacet = (1.0 - safeRamp(0.0, max(bladeHalf * 1.48, 0.012), absD)) * slashAlive * step(0.0, dPerp);
-    float splitSpec = exp(-abs(revDist)*22.0)*rimAct*(.38+.62*swell);
-    vec3 slashCol = vec3(1.00, 0.34, 0.02) * bladeGlow
-                  + vec3(0.88, 0.95, 1.00) * mirrorSheet * 1.10
-                  + vec3(1.00, 0.88, 0.66) * mirrorFacet * 0.75
-                  + vec3(1.00, 0.95, 0.83) * splitSpec * 0.85
-                  + vec3(1.0,.94,.78)*frontZone*.85
-                  + vec3(1.00, 0.62, 0.08) * bladeCore * 1.15
-                  + vec3(1.00, 0.96, 0.80) * (bladeRazor * 1.75 + hitFlash * 1.2)
-                  + vec3(1.00, 0.74, 0.18) * sparks * 2.1;
-
-    float aFire  = clamp(curtainA, 0.0, 1.0);
-    float aSlash = clamp(bladeCore * 0.95 + bladeRazor + bladeGlow * 0.65 + hitFlash * 0.8 + mirrorSheet * 0.55 + splitSpec * 0.42 + frontZone*.65 + sparks * 0.92, 0.0, 1.0);
-    float outA = aSlash + aFire*(1.0-aSlash);
-    vec3 glowCol = clamp(slashCol / max(aSlash,.001),0.0,1.55);
-    glowCol = glowCol/(1.0+glowCol*.22);
-    vec3 outCol = fireCol*aFire*(1.0-aSlash)+glowCol*aSlash;
-    fragColor = vec4(min(outCol,vec3(outA)),outA);
+    // Premultiplied fire only. No blade, bloom or procedural spark grid in this shader.
+    float aFire = clamp(curtainA,0.0,1.0);
+    fragColor = vec4(clamp(fireCol,0.0,1.0)*aFire,aFire);
   }`;
   const mkR = (t, src) => { const sh = rgl.createShader(t); rgl.shaderSource(sh, src); rgl.compileShader(sh); if (!rgl.getShaderParameter(sh, rgl.COMPILE_STATUS)) console.error(rgl.getShaderInfoLog(sh)); return sh; };
   const rPr = rgl.createProgram();
@@ -1164,12 +1176,12 @@ function tick(now) {
     if (revealActive) {
       revealTime += realDt;
       // 顿帧瞬间触发卡片微震
-      if (!hitShook && revealTime >= 0.57) {
+      if (!hitShook && revealTime >= 0.30) {
         hitShook = true;
         frame.classList.add('hit-shake');
       }
       // 波前经过大半立绘后再轻微回弹
-      if (!popped && revealTime >= 0.79) {
+      if (!popped && revealTime >= 1.17) {
         popped = true;
         insideEl.classList.add('pop');
       }
@@ -1178,8 +1190,10 @@ function tick(now) {
       rgl.uniform1f(rU.time, revealTime);
       rgl.uniform1f(rU.amb, tAcc);
       rgl.drawArrays(rgl.TRIANGLE_STRIP, 0, 4);
+      drawSlashSparks(revealTime,dpr);
       if (revealTime >= REVEAL_DUR) {
         revealActive = false;
+        clearSlashSparks();
         rgl.clearColor(0,0,0,0); rgl.clear(rgl.COLOR_BUFFER_BIT);
         frame.classList.remove('hit-shake');
       }
