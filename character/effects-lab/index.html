@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 明晦与反光斩实验 V6</title>
+<title>大愿陟遐 · 全属性登场实验 V7 · 精神系</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -145,9 +145,9 @@ body.light .gl-back{mix-blend-mode:normal}
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V6</div>
+      <div class="eyebrow">EFFECTS LAB · V7</div>
       <h1>明·晦 × 反光斩实验</h1>
-      <p class="sub">火属性 V6：银白刀锋疾速划过并完全消失，随后火幕沿同一刀痕从右上向左下逐段消散，独立火星向两侧飞溅。明·晦及其他边框不变。</p>
+      <p class="sub">精神系 V1：切换「精神」，点击重播。紫绿幻象覆盖立绘，触手与竖瞳随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
     </div>
     <div class="controls">
       <button id="btnSlash" type="button">重播疾速顿帧斩</button>
@@ -185,7 +185,7 @@ body.light .gl-back{mix-blend-mode:normal}
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
       <canvas class="fx-slash-sparks" id="slashSparks" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V6 · 银白刀光收锋 → 火幕沿刀痕退散 → 火星飞溅</div>
+    <div class="stage-label" id="hud">V7 · 精神系幻象消解 / 火属性 V6 保留</div>
   </div>
 </main>
 
@@ -232,6 +232,7 @@ document.querySelectorAll('#borderBar button').forEach(b => b.onclick = () => {
   curBorder = b.dataset.b;
   revealActive=false; clearSlashSparks(); if(rgl){rgl.clearColor(0,0,0,0);rgl.clear(rgl.COLOR_BUFFER_BIT);} frame.classList.remove('hit-shake'); insideEl.classList.remove('pop');
   document.body.dataset.elem = curBorder;
+  document.getElementById('btnSlash').textContent=curBorder==='psychic'?'重播精神幻象消解':'重播火焰斩';
   document.querySelectorAll('#borderBar button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 });
 document.getElementById('btnTheme').onclick = function() {
@@ -926,6 +927,8 @@ let hitShook = false;
 let popped = false;
 // V6: 0.13–0.30s 刀光，0.30–0.37s 收锋；0.38s 起火幕沿原斩痕散开，火星独立飞散。
 const REVEAL_DUR = 1.42;
+const PSYCHIC_DUR=1.72;
+let revealKind='fire';
 let autoSlash = false;
 let autoSlashTimer = null;
 
@@ -990,11 +993,36 @@ function drawSlashSparks(t,dpr){
 function y2Safe(y,vy,age,tail){return y-(vy*Math.exp(-age*2.6)+88*age)*tail;}
 function clearSlashSparks(){if(slashCtx){slashCtx.setTransform(1,0,0,1,0,0);slashCtx.clearRect(0,0,slashCanvas.width,slashCanvas.height);}}
 
+
+let psychicDust=[];
+function makePsychicDust(){
+  let seed=123912;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  psychicDust=Array.from({length:100},(_,i)=>{
+    const x=rnd(),y=rnd();
+    return {x,y,birth:.25+(y+.16)/1.33*1.05+(rnd()-.5)*.09,life:.23+rnd()*.33,dx:(rnd()-.5)*74,dy:-24-rnd()*80,size:.6+rnd()*2.0,green:rnd()>.43};
+  });
+}
+function drawPsychicDust(t,dpr){
+  if(!slashCtx)return;
+  const cw=slashCanvas.clientWidth,ch=slashCanvas.clientHeight,bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);
+  if(slashCanvas.width!==bw||slashCanvas.height!==bh){slashCanvas.width=bw;slashCanvas.height=bh;}
+  const c=slashCtx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
+  const w=cw-96,h=ch-96;if(w<=0||h<=0)return;
+  for(const p of psychicDust){
+    const a=t-p.birth;if(a<0||a>=p.life)continue;
+    const u=a/p.life,x=48+p.x*w+p.dx*a+Math.sin(a*13+p.x*18)*3*u,y=48+p.y*h+p.dy*a;
+    c.globalAlpha=(1-u)*(1-u)*Math.min(1,a/.04)*.83;
+    c.fillStyle=p.green?'#88efa0':'#c18aef';c.beginPath();c.ellipse(x,y,p.size*(1-u*.6),p.size*.48,Math.atan2(p.dy,p.dx),0,Math.PI*2);c.fill();
+  }
+  c.globalAlpha=1;
+}
+
 function triggerReveal() {
   if (document.hidden || !rU) return;
   revealActive = true;
   revealTime = 0.0;
-  makeEmbers();clearSlashSparks();
+  revealKind=curBorder==='psychic'?'psychic':'fire';
+  if(revealKind==='psychic')makePsychicDust();else makeEmbers();clearSlashSparks();
   hitShook = false;
   popped = false;
   frame.classList.remove('hit-shake');
@@ -1020,6 +1048,7 @@ if (rgl) {
   precision highp float;
   uniform vec2 u_res;
   uniform float u_time;  // 绝对秒数（0.0 -> 1.35）
+  uniform float u_psychic;
   uniform float u_amb;   // 连续滚动时间
   out vec4 fragColor;
   float safeRamp(float a,float b,float x){return a<b?smoothstep(a,b,x):1.0-smoothstep(b,a,x);}
@@ -1078,9 +1107,86 @@ if (rgl) {
     return safeRamp(0.13, 0.014, dist) * (0.65 + 0.35 * sin(t * 16.0 + rnd.y * 24.0));
   }
 
+
+  // Psychic V1: opaque living illusion, top-down coherent dissolve.
+  float psycheFront(float t){return mix(-.16,1.17,clamp((t-.25)/1.05,0.,1.));}
+  vec4 renderPsychicReveal(vec2 uv,float asp,float t){
+    vec2 st=vec2(uv.x*.5+.5,.5-uv.y*.5);
+    vec2 p=vec2(st.x*asp,st.y);
+    float front=psycheFront(t);
+    float rough=(fbm4(p*9.0)-.5)*.22+(vnoise(p*26.)-.5)*.055;
+    float sd=st.y-front+rough;
+    float alpha=safeRamp(-.025,.035,sd);
+    if(alpha<.001)return vec4(0.);
+    float amb=t*.7;
+    vec2 warp=vec2(fbm4(p*3.7+vec2(amb*.22,0.)),fbm4(p*4.2+vec2(4.2,-amb*.3)));
+    float cloud=fbm4(p*6.+warp*2.4+vec2(0.,amb*.3));
+    float veins=pow(1.-abs(2.*fbm4(p*12.+warp*3.)-1.),5.);
+    vec3 deep=vec3(.045,.012,.10), purple=vec3(.43,.10,.62), jade=vec3(.07,.49,.28);
+    vec3 col=mix(deep,purple,safeRamp(.20,.74,cloud));
+    col=mix(col,jade,safeRamp(.54,.85,warp.x)*.65+veins*.13);
+    // Seven tapered, undulating tendrils embedded in the living veil.
+    for(int i=0;i<7;i++){
+      float k=float(i),seed=hash12(vec2(k,14.));
+      float start=-.12+seed*.34;
+      float end=.56+hash12(vec2(k,4.))*.57;
+      float u=clamp((st.y-start)/(end-start),0.,1.);
+      float x=(k+.5)/7.+sin(u*5.4+k*1.9+amb*1.6)*(.075+.035*seed)+sin(u*10.+k)*.023;
+      float taper=(.018+.018*seed)*pow(max(1.-u,0.),.62)+.002;
+      float d=abs(st.x-x)*asp-taper;
+      float active=safeRamp(start-.02,start,st.y)*safeRamp(end,end-.05,st.y);
+      float body=safeRamp(.004,-.004,d)*active;
+      float rim=exp(-abs(d)*110.)*active;
+      float vein=exp(-abs(st.x-x-.005)*asp*165.)*body;
+      vec3 tent=mix(vec3(.10,.024,.19),vec3(.35,.08,.53),vein*.7);
+      col=mix(col,tent,body*.94);
+      col+=vec3(.15,.58,.36)*rim*.35;
+    }
+    // Embedded almond eyes, with moving irises and local closing before dissolution.
+    for(int i=0;i<5;i++){
+      float k=float(i);
+      vec2 center;
+      if(i==0)center=vec2(.28,.20);
+      else if(i==1)center=vec2(.72,.35);
+      else if(i==2)center=vec2(.40,.51);
+      else if(i==3)center=vec2(.19,.72);
+      else center=vec2(.72,.83);
+      float size=.075+.025*hash12(vec2(k,3.));
+      float closing=1.-safeRamp(center.y-.17,center.y-.015,front);
+      float blink=1.-.82*exp(-pow((t-.13-.035*k)*35.,2.));
+      float open=max(.025,closing*blink);
+      vec2 e=(st-center)*vec2(asp,1.);
+      float tilt=.20*sin(k*2.1);
+      e=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*e;
+      vec2 z=e/size;
+      float lid=(abs(z.y)/(.40*open)+.88*z.x*z.x-.88)*size;
+      float eye=safeRamp(.003,-.003,lid)*closing;
+      float rim=exp(-abs(lid)*110.)*closing;
+      vec2 look=vec2(.12*sin(t*3.8+k),.06*cos(t*2.7+k));
+      vec2 q=z-look;
+      float radius=length(q);
+      float iris=safeRamp(.42,.38,radius);
+      float fibers=.65+.35*vnoise(vec2(atan(q.y,q.x)*13.,radius*24.));
+      vec3 irisColor=mix(vec3(.67,1.,.33),vec3(.12,.68,.50),safeRamp(.09,.43,radius))*fibers;
+      vec3 sclera=mix(vec3(.15,.07,.27),vec3(.61,.79,.53),safeRamp(.72,.18,length(z)));
+      vec3 eyeCol=mix(sclera,irisColor,iris);
+      float pupil=safeRamp(.09,.035,abs(q.x)+.12*abs(q.y))*iris;
+      eyeCol=mix(eyeCol,vec3(.018,.009,.028),pupil);
+      eyeCol+=vec3(.85,1.,.90)*safeRamp(.075,.018,length(q-vec2(-.13,-.10)))*iris;
+      col=mix(col,eyeCol,eye);
+      col+=vec3(.20,.65,.35)*rim*.20;
+    }
+    // Dissolving lip: uneven jade filaments, not a straight wipe.
+    float edge=exp(-abs(sd-.027)*40.)*safeRamp(.25,.40,t)*(1.-safeRamp(1.25,1.32,t));
+    float fleck=safeRamp(.35,.75,vnoise(p*65.));
+    col+=mix(vec3(.48,.17,.71),vec3(.34,.94,.49),fleck)*edge*.70;
+    return vec4(clamp(col,0.,1.)*alpha,alpha);
+  }
+
   void main(){
     vec2 uv = (gl_FragCoord.xy / u_res) * 2.0 - 1.0;
     float asp = u_res.x / max(u_res.y, 1.0);
+    if(u_psychic>.5){fragColor=renderPsychicReveal(uv,asp,u_time);return;}
     vec2 p = vec2(uv.x * asp, uv.y);
 
     // 直线轨迹：严格右上 (+asp,+1) -> 左下 (-asp,-1)
@@ -1144,7 +1250,8 @@ if (rgl) {
   rU = {
     res: rgl.getUniformLocation(rPr, 'u_res'),
     time: rgl.getUniformLocation(rPr, 'u_time'),
-    amb: rgl.getUniformLocation(rPr, 'u_amb')
+    amb: rgl.getUniformLocation(rPr, 'u_amb'),
+    psychic: rgl.getUniformLocation(rPr,'u_psychic')
   };
 }
 
@@ -1176,12 +1283,12 @@ function tick(now) {
     if (revealActive) {
       revealTime += realDt;
       // 顿帧瞬间触发卡片微震
-      if (!hitShook && revealTime >= 0.30) {
+      if (revealKind==='fire' && !hitShook && revealTime >= 0.30) {
         hitShook = true;
         frame.classList.add('hit-shake');
       }
       // 波前经过大半立绘后再轻微回弹
-      if (!popped && revealTime >= 1.17) {
+      if (revealKind==='fire' && !popped && revealTime >= 1.17) {
         popped = true;
         insideEl.classList.add('pop');
       }
@@ -1189,9 +1296,10 @@ function tick(now) {
       rgl.uniform2f(rU.res, rw, rh);
       rgl.uniform1f(rU.time, revealTime);
       rgl.uniform1f(rU.amb, tAcc);
+      rgl.uniform1f(rU.psychic,revealKind==='psychic'?1:0);
       rgl.drawArrays(rgl.TRIANGLE_STRIP, 0, 4);
-      drawSlashSparks(revealTime,dpr);
-      if (revealTime >= REVEAL_DUR) {
+      if(revealKind==='psychic')drawPsychicDust(revealTime,dpr);else drawSlashSparks(revealTime,dpr);
+      if (revealTime >= (revealKind==='psychic'?PSYCHIC_DUR:REVEAL_DUR)) {
         revealActive = false;
         clearSlashSparks();
         rgl.clearColor(0,0,0,0); rgl.clear(rgl.COLOR_BUFFER_BIT);
