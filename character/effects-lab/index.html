@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>大愿陟遐 · 全属性登场实验 V7 · 精神系</title>
+<title>大愿陟遐 · 全属性登场实验 V7.1 · 精神系修复</title>
 <style>
 @property --ang1{syntax:"<angle>";inherits:true;initial-value:0deg}
 @property --ang2{syntax:"<angle>";inherits:true;initial-value:140deg}
@@ -145,7 +145,7 @@ body.light .gl-back{mix-blend-mode:normal}
 <main>
   <header>
     <div>
-      <div class="eyebrow">EFFECTS LAB · V7</div>
+      <div class="eyebrow">EFFECTS LAB · V7.1</div>
       <h1>明·晦 × 反光斩实验</h1>
       <p class="sub">精神系 V1：切换「精神」，点击重播。紫绿幻象覆盖立绘，触手与竖瞳随顶部溶解逐渐消失，残余微粒飘散。火属性 V6 原样保留。</p>
     </div>
@@ -185,7 +185,7 @@ body.light .gl-back{mix-blend-mode:normal}
       <canvas class="fx-reveal" id="revealGl" aria-hidden="true"></canvas>
       <canvas class="fx-slash-sparks" id="slashSparks" aria-hidden="true"></canvas>
     </div>
-    <div class="stage-label" id="hud">V7 · 精神系幻象消解 / 火属性 V6 保留</div>
+    <div class="stage-label" id="hud">V7.1 · 独立着色器 / 像素检测</div>
   </div>
 </main>
 
@@ -921,6 +921,8 @@ if (bgl) {
 const rCanvas = document.getElementById('revealGl');
 const rgl = rCanvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
 let rU = null;
+let psychicU=null,revealBuffer=null,checkedReveal=false;
+const revealErrors={};
 let revealActive = false;
 let revealTime = 0.0;
 let hitShook = false;
@@ -1018,7 +1020,11 @@ function drawPsychicDust(t,dpr){
 }
 
 function triggerReveal() {
-  if (document.hidden || !rU) return;
+  if(document.hidden)return;
+  const kind=curBorder==='psychic'?'psychic':'fire';
+  const program=kind==='psychic'?psychicU:rU;
+  if(!rgl||!program){hud.textContent='登场渲染启动失败：'+(revealErrors[kind]||'WebGL2 不可用');return;}
+  checkedReveal=false;
   revealActive = true;
   revealTime = 0.0;
   revealKind=curBorder==='psychic'?'psychic':'fire';
@@ -1032,7 +1038,7 @@ function resetAutoTimer() {
   if (autoSlashTimer) clearInterval(autoSlashTimer);
   if (autoSlash) autoSlashTimer = setInterval(triggerReveal, 60000);
 }
-document.getElementById('btnSlash').onclick = () => { if (!rgl || !rU) { hud.textContent='当前浏览器无法启动 WebGL2 反光斩'; return; } triggerReveal(); resetAutoTimer(); };
+document.getElementById('btnSlash').onclick = () => { triggerReveal(); resetAutoTimer(); };
 document.getElementById('btnAutoSlash').onclick = function() {
   autoSlash = !autoSlash;
   this.setAttribute('aria-pressed', String(autoSlash));
@@ -1048,7 +1054,123 @@ if (rgl) {
   precision highp float;
   uniform vec2 u_res;
   uniform float u_time;  // 绝对秒数（0.0 -> 1.35）
-  uniform float u_psychic;
+  uniform float u_amb;   // 连续滚动时间
+  out vec4 fragColor;
+  float safeRamp(float a,float b,float x){return a<b?smoothstep(a,b,x):1.0-smoothstep(b,a,x);}
+
+  float hash12(vec2 p){
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  vec2 hash22(vec2 p){
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+  float vnoise(vec2 p){
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+  float fbm4(vec2 p){
+    float v = 0.0, a = 0.52;
+    mat2 r = mat2(0.80, 0.60, -0.60, 0.80);
+    for(int i = 0; i < 4; i++){
+      v += a * vnoise(p);
+      p = r * p * 2.06 + vec2(7.3, 4.1);
+      a *= 0.50;
+    }
+    return v;
+  }
+
+  vec3 infernoRamp(float x){
+    vec3 soot    = vec3(0.032, 0.010, 0.008);
+    vec3 darkRed = vec3(0.420, 0.020, 0.004);
+    vec3 crimson = vec3(0.900, 0.095, 0.006);
+    vec3 orange  = vec3(1.000, 0.420, 0.020);
+    vec3 amber   = vec3(1.000, 0.800, 0.180);
+    vec3 c = mix(soot, darkRed, safeRamp(0.04, 0.28, x));
+    c = mix(c, crimson, safeRamp(0.24, 0.52, x));
+    c = mix(c, orange,  safeRamp(0.48, 0.78, x));
+    c = mix(c, amber,   safeRamp(0.76, 1.02, x));
+    return c;
+  }
+
+  float sparkStreak(vec2 p, vec2 vel, float scale, float thresh, float t){
+    vec2 q = p * scale - vel * t;
+    vec2 id = floor(q), f = fract(q) - 0.5;
+    vec2 rnd = hash22(id);
+    if(rnd.x < thresh) return 0.0;
+    vec2 d = f - (rnd - 0.5) * 0.62;
+    vec2 dir = normalize(vel), perp = vec2(-dir.y, dir.x);
+    float dist = length(vec2(dot(d, dir) * 0.24, dot(d, perp) * 1.75));
+    return safeRamp(0.13, 0.014, dist) * (0.65 + 0.35 * sin(t * 16.0 + rnd.y * 24.0));
+  }
+
+
+  void main(){
+    vec2 uv = (gl_FragCoord.xy / u_res) * 2.0 - 1.0;
+    float asp = u_res.x / max(u_res.y, 1.0);
+    vec2 p = vec2(uv.x * asp, uv.y);
+
+    // 直线轨迹：严格右上 (+asp,+1) -> 左下 (-asp,-1)
+    vec2 startP = vec2(asp * 1.04, 1.04);
+    vec2 endP   = vec2(-asp * 1.04, -1.04);
+    vec2 axis   = endP - startP;
+    float len   = length(axis);
+    vec2 dir    = axis / len;
+    vec2 perp   = vec2(-dir.y, dir.x);
+
+    float s     = dot(p - startP, dir) / len;
+    float sU    = clamp(s, 0.0, 1.0);
+    float dPerp = dot(p - startP, perp);
+    float absD  = abs(dPerp);
+
+    // V6: fire curtain only. The silver blade is a separate, short-lived Canvas2D layer.
+    // First slash finishes completely; then the fire unzips from the same diagonal.
+    float arrival = 0.38 + sU * 0.32;
+    float localAge = u_time - arrival;
+    float localProgress = clamp(localAge / 0.53, 0.0, 1.0);
+    float openEase = 1.0 - pow(1.0-localProgress, 1.45);
+    float reach = 2.0 * asp / sqrt(1.0+asp*asp) + 0.24;
+    float openW = reach * openEase;
+    float edgeZone = exp(-abs(absD-openW)*7.0)*step(0.0,localAge)*(1.0-localProgress);
+    // Flow rolls away from the cut, retaining the original domain-warped flame material.
+    vec2 advP = p - perp*sign(dPerp)*(.29*openEase*edgeZone);
+    // 高饱和双层卷曲火海
+    vec2 q = vec2(advP.x * 2.3, advP.y * 1.4 - u_amb * 1.65);
+    vec2 w1 = vec2(fbm4(q), fbm4(q + vec2(5.2, 1.3) - vec2(0.0, u_amb * 0.90)));
+    vec2 w2 = vec2(
+      fbm4(q * 1.80 + w1 * 1.70 + vec2(1.7, 9.2 - u_amb * 1.25)),
+      fbm4(q * 1.80 + w1 * 1.70 + vec2(8.3, 2.8 - u_amb * 1.45))
+    );
+    float field = fbm4(q * 1.25 + w2 * 1.90);
+    float flameTemp = clamp((field * 0.92 + w1.y * 0.24) * clamp(0.70 - uv.y * 0.34, 0.16, 0.92) * 1.06, 0.0, 0.94);
+
+    // Narrow irregular flame edge; no silver highlight mixed into the curtain.
+    float edgeNoise = (fbm4(p*10.5)-.5)*.105*safeRamp(0.0,.14,localProgress);
+    float revDist = absD-openW+edgeNoise;
+    float cutMask = safeRamp(-.065,.055,revDist);
+    float openGate = safeRamp(0.0,.036,localAge);
+    float curtainA = mix(1.0,cutMask,openGate);
+    float rimAct = openGate*(1.0-safeRamp(.84,1.0,localProgress));
+    float smokeRim = safeRamp(-.04,.07,revDist)*safeRamp(.24,.04,revDist)*rimAct;
+    float hotEdge = exp(-abs(revDist-.018)*18.0)*rimAct*.45;
+    vec3 fireCol    = infernoRamp(clamp(flameTemp * (1.0 - smokeRim * 0.50) + hotEdge * 0.62, 0.0, 1.0));
+
+    // Premultiplied fire only. No blade, bloom or procedural spark grid in this shader.
+    float aFire = clamp(curtainA,0.0,1.0);
+    fragColor = vec4(clamp(fireCol,0.0,1.0)*aFire,aFire);
+  }`;
+  const pFs = `#version 300 es
+  precision highp float;
+  uniform vec2 u_res;
+  uniform float u_time;  // 绝对秒数（0.0 -> 1.35）
   uniform float u_amb;   // 连续滚动时间
   out vec4 fragColor;
   float safeRamp(float a,float b,float x){return a<b?smoothstep(a,b,x):1.0-smoothstep(b,a,x);}
@@ -1121,7 +1243,7 @@ if (rgl) {
     float amb=t*.7;
     vec2 warp=vec2(fbm4(p*3.7+vec2(amb*.22,0.)),fbm4(p*4.2+vec2(4.2,-amb*.3)));
     float cloud=fbm4(p*6.+warp*2.4+vec2(0.,amb*.3));
-    float veins=pow(1.-abs(2.*fbm4(p*12.+warp*3.)-1.),5.);
+    float veins=pow(max(0.,1.-abs(2.*fbm4(p*12.+warp*3.)-1.)),5.);
     vec3 deep=vec3(.045,.012,.10), purple=vec3(.43,.10,.62), jade=vec3(.07,.49,.28);
     vec3 col=mix(deep,purple,safeRamp(.20,.74,cloud));
     col=mix(col,jade,safeRamp(.54,.85,warp.x)*.65+veins*.13);
@@ -1134,9 +1256,9 @@ if (rgl) {
       float x=(k+.5)/7.+sin(u*5.4+k*1.9+amb*1.6)*(.075+.035*seed)+sin(u*10.+k)*.023;
       float taper=(.018+.018*seed)*pow(max(1.-u,0.),.62)+.002;
       float d=abs(st.x-x)*asp-taper;
-      float active=safeRamp(start-.02,start,st.y)*safeRamp(end,end-.05,st.y);
-      float body=safeRamp(.004,-.004,d)*active;
-      float rim=exp(-abs(d)*110.)*active;
+      float tendrilLife=safeRamp(start-.02,start,st.y)*safeRamp(end,end-.05,st.y);
+      float body=safeRamp(.004,-.004,d)*tendrilLife;
+      float rim=exp(-abs(d)*110.)*tendrilLife;
       float vein=exp(-abs(st.x-x-.005)*asp*165.)*body;
       vec3 tent=mix(vec3(.10,.024,.19),vec3(.35,.08,.53),vein*.7);
       col=mix(col,tent,body*.94);
@@ -1184,75 +1306,32 @@ if (rgl) {
   }
 
   void main(){
-    vec2 uv = (gl_FragCoord.xy / u_res) * 2.0 - 1.0;
-    float asp = u_res.x / max(u_res.y, 1.0);
-    if(u_psychic>.5){fragColor=renderPsychicReveal(uv,asp,u_time);return;}
-    vec2 p = vec2(uv.x * asp, uv.y);
-
-    // 直线轨迹：严格右上 (+asp,+1) -> 左下 (-asp,-1)
-    vec2 startP = vec2(asp * 1.04, 1.04);
-    vec2 endP   = vec2(-asp * 1.04, -1.04);
-    vec2 axis   = endP - startP;
-    float len   = length(axis);
-    vec2 dir    = axis / len;
-    vec2 perp   = vec2(-dir.y, dir.x);
-
-    float s     = dot(p - startP, dir) / len;
-    float sU    = clamp(s, 0.0, 1.0);
-    float dPerp = dot(p - startP, perp);
-    float absD  = abs(dPerp);
-
-    // V6: fire curtain only. The silver blade is a separate, short-lived Canvas2D layer.
-    // First slash finishes completely; then the fire unzips from the same diagonal.
-    float arrival = 0.38 + sU * 0.32;
-    float localAge = u_time - arrival;
-    float localProgress = clamp(localAge / 0.53, 0.0, 1.0);
-    float openEase = 1.0 - pow(1.0-localProgress, 1.45);
-    float reach = 2.0 * asp / sqrt(1.0+asp*asp) + 0.24;
-    float openW = reach * openEase;
-    float edgeZone = exp(-abs(absD-openW)*7.0)*step(0.0,localAge)*(1.0-localProgress);
-    // Flow rolls away from the cut, retaining the original domain-warped flame material.
-    vec2 advP = p - perp*sign(dPerp)*(.29*openEase*edgeZone);
-    // 高饱和双层卷曲火海
-    vec2 q = vec2(advP.x * 2.3, advP.y * 1.4 - u_amb * 1.65);
-    vec2 w1 = vec2(fbm4(q), fbm4(q + vec2(5.2, 1.3) - vec2(0.0, u_amb * 0.90)));
-    vec2 w2 = vec2(
-      fbm4(q * 1.80 + w1 * 1.70 + vec2(1.7, 9.2 - u_amb * 1.25)),
-      fbm4(q * 1.80 + w1 * 1.70 + vec2(8.3, 2.8 - u_amb * 1.45))
-    );
-    float field = fbm4(q * 1.25 + w2 * 1.90);
-    float flameTemp = clamp((field * 0.92 + w1.y * 0.24) * clamp(0.70 - uv.y * 0.34, 0.16, 0.92) * 1.06, 0.0, 0.94);
-
-    // Narrow irregular flame edge; no silver highlight mixed into the curtain.
-    float edgeNoise = (fbm4(p*10.5)-.5)*.105*safeRamp(0.0,.14,localProgress);
-    float revDist = absD-openW+edgeNoise;
-    float cutMask = safeRamp(-.065,.055,revDist);
-    float openGate = safeRamp(0.0,.036,localAge);
-    float curtainA = mix(1.0,cutMask,openGate);
-    float rimAct = openGate*(1.0-safeRamp(.84,1.0,localProgress));
-    float smokeRim = safeRamp(-.04,.07,revDist)*safeRamp(.24,.04,revDist)*rimAct;
-    float hotEdge = exp(-abs(revDist-.018)*18.0)*rimAct*.45;
-    vec3 fireCol    = infernoRamp(clamp(flameTemp * (1.0 - smokeRim * 0.50) + hotEdge * 0.62, 0.0, 1.0));
-
-    // Premultiplied fire only. No blade, bloom or procedural spark grid in this shader.
-    float aFire = clamp(curtainA,0.0,1.0);
-    fragColor = vec4(clamp(fireCol,0.0,1.0)*aFire,aFire);
+    vec2 uv=(gl_FragCoord.xy/u_res)*2.0-1.0;
+    float asp=u_res.x/max(u_res.y,1.0);
+    fragColor=renderPsychicReveal(uv,asp,u_time);
   }`;
-  const mkR = (t, src) => { const sh = rgl.createShader(t); rgl.shaderSource(sh, src); rgl.compileShader(sh); if (!rgl.getShaderParameter(sh, rgl.COMPILE_STATUS)) console.error(rgl.getShaderInfoLog(sh)); return sh; };
-  const rPr = rgl.createProgram();
-  rgl.attachShader(rPr, mkR(rgl.VERTEX_SHADER, rVs));
-  rgl.attachShader(rPr, mkR(rgl.FRAGMENT_SHADER, rFs));
-  rgl.linkProgram(rPr); rgl.useProgram(rPr);
-  const rBf = rgl.createBuffer(); rgl.bindBuffer(rgl.ARRAY_BUFFER, rBf);
-  rgl.bufferData(rgl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), rgl.STATIC_DRAW);
-  const rLoc = rgl.getAttribLocation(rPr, 'a');
-  rgl.enableVertexAttribArray(rLoc); rgl.vertexAttribPointer(rLoc, 2, rgl.FLOAT, false, 0, 0);
-  rU = {
-    res: rgl.getUniformLocation(rPr, 'u_res'),
-    time: rgl.getUniformLocation(rPr, 'u_time'),
-    amb: rgl.getUniformLocation(rPr, 'u_amb'),
-    psychic: rgl.getUniformLocation(rPr,'u_psychic')
+  // Separate programs: one bad new effect must never break a previously approved one.
+  const compileReveal=(label,fragment)=>{
+    const shaders=[];
+    try{
+      for(const [type,src] of [[rgl.VERTEX_SHADER,rVs],[rgl.FRAGMENT_SHADER,fragment]]){
+        const sh=rgl.createShader(type);shaders.push(sh);rgl.shaderSource(sh,src);rgl.compileShader(sh);
+        if(!rgl.getShaderParameter(sh,rgl.COMPILE_STATUS))throw Error(rgl.getShaderInfoLog(sh)||'shader compilation failed');
+      }
+      const program=rgl.createProgram();for(const sh of shaders)rgl.attachShader(program,sh);
+      rgl.linkProgram(program);
+      if(!rgl.getProgramParameter(program,rgl.LINK_STATUS)){const msg=rgl.getProgramInfoLog(program);rgl.deleteProgram(program);throw Error(msg||'link failed');}
+      return {program,loc:rgl.getAttribLocation(program,'a'),res:rgl.getUniformLocation(program,'u_res'),time:rgl.getUniformLocation(program,'u_time'),amb:rgl.getUniformLocation(program,'u_amb')};
+    }catch(err){console.error(label,err);revealErrors[label]=String(err.message||err);return null;}
+    finally{for(const sh of shaders)rgl.deleteShader(sh);}
   };
+  revealBuffer=rgl.createBuffer();rgl.bindBuffer(rgl.ARRAY_BUFFER,revealBuffer);
+  rgl.bufferData(rgl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),rgl.STATIC_DRAW);
+  rU=compileReveal('fire',rFs);
+  psychicU=compileReveal('psychic',pFs);
+  rCanvas.dataset.fireStatus=rU?'linked':'failed';
+  rCanvas.dataset.psychicStatus=psychicU?'linked':'failed';
+
 }
 
 let tAcc = 0, last = performance.now();
@@ -1276,7 +1355,7 @@ function tick(now) {
     bgl.uniform1f(bgU.mode, BORDER_MAP[curBorder].id); bgl.uniform1f(bgU.dpr, dpr);
     bgl.drawArrays(bgl.TRIANGLE_STRIP, 0, 4);
   }
-  if (rgl && rU) {
+  if (rgl && (rU||psychicU)) {
     const rw = Math.round(rCanvas.clientWidth * dpr), rh = Math.round(rCanvas.clientHeight * dpr);
     if (rCanvas.width !== rw || rCanvas.height !== rh) { rCanvas.width = rw; rCanvas.height = rh; }
     rgl.viewport(0, 0, rw, rh);
@@ -1293,11 +1372,23 @@ function tick(now) {
         insideEl.classList.add('pop');
       }
       rgl.clearColor(0,0,0,0); rgl.clear(rgl.COLOR_BUFFER_BIT);
-      rgl.uniform2f(rU.res, rw, rh);
-      rgl.uniform1f(rU.time, revealTime);
-      rgl.uniform1f(rU.amb, tAcc);
-      rgl.uniform1f(rU.psychic,revealKind==='psychic'?1:0);
-      rgl.drawArrays(rgl.TRIANGLE_STRIP, 0, 4);
+      const u=revealKind==='psychic'?psychicU:rU;
+      if(u&&rw>0&&rh>0){
+        rgl.useProgram(u.program);
+        rgl.bindBuffer(rgl.ARRAY_BUFFER,revealBuffer);
+        rgl.enableVertexAttribArray(u.loc);rgl.vertexAttribPointer(u.loc,2,rgl.FLOAT,false,0,0);
+        rgl.uniform2f(u.res,rw,rh);rgl.uniform1f(u.time,revealTime);rgl.uniform1f(u.amb,tAcc);
+        rgl.drawArrays(rgl.TRIANGLE_STRIP,0,4);
+        // Check actual pixels on the initial opaque frame, not merely a linked program.
+        if(!checkedReveal&&revealTime<.20){
+          checkedReveal=true;
+          const pixel=new Uint8Array(4);rgl.readPixels(Math.floor(rw/2),Math.floor(rh/2),1,1,rgl.RGBA,rgl.UNSIGNED_BYTE,pixel);
+          const err=rgl.getError();
+          const ok=err===rgl.NO_ERROR&&pixel[3]>200;
+          rCanvas.dataset.revealStatus=ok?'rendered':'pixel-check-failed';
+          hud.textContent=(revealKind==='psychic'?'精神系':'火属性')+' · '+rw+' × '+rh+' · '+(ok?'WebGL 渲染正常':'渲染异常，alpha='+pixel[3]+' / GL '+err);
+        }
+      }
       if(revealKind==='psychic')drawPsychicDust(revealTime,dpr);else drawSlashSparks(revealTime,dpr);
       if (revealTime >= (revealKind==='psychic'?PSYCHIC_DUR:REVEAL_DUR)) {
         revealActive = false;
