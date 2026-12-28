@@ -189,7 +189,7 @@ function animateExit(e){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){page.style.display='none';replay.hidden=false;return}
  const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.47,box=brand.getBoundingClientRect(),k0=box.width/5603,wordW=Math.min(W*.78,300),k1=wordW/5603;
  const startX=box.left+60*k0,startY=box.top+190*k0,centerX=cx-wordW/2+60*k1,centerY=cy-wordW*960/5603/2+190*k1;
- const boxes=src.map(n=>{const b=n.getBBox();return {x:b.x+b.width/2,y:b.y+b.height/2}});
+ const boxes=src.map(n=>{const b=n.getBBox();return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width}});
  scene.replaceChildren();set(scene,{viewBox:'0 0 '+W+' '+H});scene.classList.add('playing');scene.dataset.phase='gather';
  const defs=svg('defs',{},scene);
  for(const d of brand.querySelectorAll('defs'))for(const n of d.children){const clone=n.cloneNode(true);clone.id='exit-'+n.id;defs.append(clone)}
@@ -200,7 +200,8 @@ function animateExit(e){
  const grad=svg('linearGradient',{id:'exitStripes',x1:'0%',y1:'100%',x2:'100%',y2:'0%'},defs);
  [[0,'#F23232'],[.22,'#F23232'],[.22,'#2459FF'],[.48,'#2459FF'],[.48,'#009ADE'],[.73,'#009ADE'],[.73,'#10A34A'],[1,'#10A34A']].forEach(([o,c])=>svg('stop',{offset:o, 'stop-color':c},grad));
  const backdrop=svg('rect',{width:W,height:H,fill:'#fff',opacity:0,mask:'url(#exitOpening)'},scene);
- const glyphGroup=svg('g',{},scene);
+ const deletionClip=svg('clipPath',{id:'exitDeletion',clipPathUnits:'userSpaceOnUse'},defs),deletionEdge=svg('rect',{x:0,y:0,width:W,height:H},deletionClip);
+ const glyphGroup=svg('g',{'clip-path':'url(#exitDeletion)'},scene);
  const gs=src.map((n,i)=>{const clone=n.cloneNode(true);for(const p of clone.querySelectorAll('[clip-path]'))p.setAttribute('clip-path',p.getAttribute('clip-path').replace('url(#','url(#exit-'));glyphGroup.append(clone);return clone});
  const clonedDot=dot.cloneNode(true);clonedDot.removeAttribute('id');glyphGroup.append(clonedDot);
  const contours=shapePaths.map(sampleContour),petalContour=sampleContour(petalD);
@@ -231,38 +232,48 @@ function animateExit(e){
   const lift=ease5(phase(t,0,500)),scale=mix(k0,k1,lift),x=mix(startX,centerX,lift),y=mix(startY,centerY,lift);
   backdrop.setAttribute('opacity',String(smooth(phase(t,0,400))));
   if(t>=400&&page.style.display!=='none'){page.style.opacity='0';page.style.display='none'}
-  // Act 1: lift the original, retain every glyph, then let the i leave first.
-  const iProgress=ease5(phase(t,510,1080)),iX=mix(x+50*scale,cx,iProgress),iY=mix(y+344.5*scale,cy-unit*.92,iProgress)+unit*.92*smooth(phase(t,1430,1720))-Math.sin(iProgress*Math.PI)*unit*.47,
-    iScale=mix(scale,symScale*.78,iProgress),iDetach=smooth(phase(t,480,540));
-  const swallow=smooth(phase(t,1470,1830)),seed=1-.91*swallow;
-  scene.dataset.phase=t<510?'lift':t<1100?'i-move':t<1530?'converge':t<BURST?'bloom':t<RELEASE?'burst':'reveal';
-  set(symbol,{opacity:iDetach*(1-swallow),transform:sym(iX,iY,iScale*seed)});
+  // Two synchronized tracks: a literal travelling deletion edge on the
+  // baseline, and four independent color glyphs which leave that track first.
+  const iProgress=ease5(phase(t,700,1480)),iX=mix(x+50*scale,cx,iProgress),iY=y+344.5*scale,
+    iDetach=smooth(phase(t,515,575)),seed=1-.91*smooth(phase(t,1850,2100));
+  const lexEnd=1830,shift=smooth(phase(t,970,lexEnd))*(x+boxes.at(-1).x*scale+boxes.at(-1).w*scale/2-cx+4);
+  const clearX=iX+50*scale;
+  scene.dataset.phase=t<515?'lift':t<700?'color-release':t<1480?'i-move':t<lexEnd?'converge':t<BURST?'bloom':t<RELEASE?'burst':'reveal';
+  // Move i strictly on the original baseline; reveal and erasure use the same edge.
+  // It cannot skip a letter, and the rest retain their original height.
+  const iSize=mix(scale,symScale,smooth(phase(t,lexEnd,2020)))*seed;
+  set(symbol,{opacity:iDetach*(1-smooth(phase(t,1860,2100))),transform:sym(iX,iY,iSize)});
   set(clonedDot,{transform:'translate('+x+' '+y+') scale('+scale+')',opacity:1-iDetach});
+  set(deletionEdge,{x:t<575?0:clearX,width:t<575?W:Math.max(0,W-clearX)});
+  // Color glyphs are released before the eraser reaches them; they stay on their separate flight tracks.
   const origins=[];
   for(let i=0;i<gs.length;i++){
     const b=boxes[i],colored=ix.indexOf(i),sx=x+b.x*scale,sy=y+b.y*scale;
-    if(i===0){set(gs[i],{transform:pos(sx,sy,scale,b.x,b.y),opacity:1-iDetach});origins[0]={x:iX,y:iY};continue}
-    // All letters slide along slightly arched arcs to the moving i. Stagger from near to far.
-    const arrival=1450+i*3,depart=775+i*3,p=ease5(phase(t,depart,arrival)),arc=Math.sin(Math.PI*p)*unit*.44,
-      gx=mix(sx,iX,p),gy=mix(sy,iY,p)+arc;
-    const s=scale*Math.max(.04,(1-p)*(.96-.14*p));
-    // The monochrome letters remain legible until they actually reach the mark.
-    const fade=smooth(phase(p,.68,1));
-    set(gs[i],{transform:pos(gx,gy,s,b.x,b.y),opacity:1-fade});
-    if(colored>=0)origins[colored]={x:gx,y:gy,arrival};
+    if(i===0){set(gs[i],{transform:pos(sx,sy,scale,b.x,b.y),opacity:1-iDetach});origins[0]={x:sx,y:iY};continue}
+    if(colored>=0){
+      const dep=530+colored*27,q=smooth(phase(t,dep,dep+200));
+      set(gs[i],{transform:pos(sx,sy-unit*.21*q,scale*(1-.42*q),b.x,b.y),opacity:1-q});
+      origins[colored]={x:sx,y:sy-unit*.18*q};continue;
+    }
+    // Left-side letters stay put. Right-side letters glide in a single
+    // ordered train, with constant spacing, toward the same deletion edge.
+    const gx=sx>cx?sx-shift:sx;
+    set(gs[i],{transform:pos(gx,sy,scale,b.x,b.y),opacity:1});
   }
-  // Act 2: charged color comes OUT of the i, first as the four signature shapes.
-  // A shared spring and a true contour morph make the flower a single composition.
-  const bloomScale=(.82+.18*spring(t-1670,145,.54))*(1-.055*smooth(phase(t,2080,2260))),
-    rotation=-Math.PI/4+.37*spring(t-1610,120,.72),burstEase=smooth(phase(t,BURST,BURST+260));
+  // Act 2 runs asynchronously with the eraser. First the four colored letters
+  // become their four independent brand shapes, then their contours merge into petals.
+  const flowerY=cy-unit*2.05*(1-smooth(phase(t,1670,2070))),
+    bloomScale=(.82+.18*spring(t-1640,145,.54))*(1-.055*smooth(phase(t,2080,2260))),
+    rotation=-Math.PI/4+.37*spring(t-1450,120,.72),burstEase=smooth(phase(t,BURST,BURST+260));
   for(let i=0;i<4;i++){
-    const base=-Math.PI/4+i*Math.PI/2,m=smooth(phase(t,1550+i*24,1860+i*18)),
-      theta=base+(rotation+Math.PI/4)*m,arr=origins[i]?.arrival??1120,
-      release=ease5(phase(t,arr-70,1630+i*30)),d=mix(unit*1.50,petalRadius*bloomScale,m),
-      r=mix(unit*.48,unit*bloomScale,m),dx=cx+Math.sin(theta)*(d+burstEase*unit*.67),dy=cy-Math.cos(theta)*(d+burstEase*unit*.67),
-      source=origins[i]||{x:iX,y:iY},px=mix(source.x,dx,release),py=mix(source.y,dy,release),
-      turn=mix(-.24+i*.08,theta,m)*180/Math.PI;
-    const appear=smooth(phase(t,arr-100,arr+80)),size=r*(.24+.76*spring(t-arr+100,230,.72))*(1-burstEase*.8);
+    const base=-Math.PI/4+i*Math.PI/2,dep=530+i*27,appear=smooth(phase(t,dep,dep+195)),
+      m=smooth(phase(t,1100+i*35,1640+i*28)),theta=base+(rotation+Math.PI/4)*m,
+      release=ease5(phase(t,dep+110,1290+i*25)),d=mix(unit*1.46,petalRadius*bloomScale,m),
+      r=mix(unit*.48,unit*bloomScale,m),dx=cx+Math.sin(theta)*(d+burstEase*unit*.67),dy=flowerY-Math.cos(theta)*(d+burstEase*unit*.67),
+      source=origins[i]||{x:x+50*scale,y:iY},
+      px=mix(source.x,dx,release),py=mix(source.y,dy,release)-Math.sin(Math.PI*release)*unit*.55,
+      turn=mix(-.24+i*.08,theta,m)*180/Math.PI,
+      size=r*(.30+.70*spring(t-dep,210,.69))*(1-burstEase*.8);
     const step=Math.round(m*90);if(step!==morphSteps[i]){petals[i].setAttribute('d',smoothPath(contours[i],petalContour,step/90));morphSteps[i]=step}
     set(petals[i],{opacity:appear*(1-smooth(phase(t,BURST,BURST+240))),
       transform:'translate('+px+' '+py+') rotate('+turn+') scale('+size+')'});
