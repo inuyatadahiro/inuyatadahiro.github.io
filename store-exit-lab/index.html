@@ -204,80 +204,96 @@ function animateExit(e){
  const gs=src.map((n,i)=>{const clone=n.cloneNode(true);for(const p of clone.querySelectorAll('[clip-path]'))p.setAttribute('clip-path',p.getAttribute('clip-path').replace('url(#','url(#exit-'));glyphGroup.append(clone);return clone});
  const clonedDot=dot.cloneNode(true);clonedDot.removeAttribute('id');glyphGroup.append(clonedDot);
  const contours=shapePaths.map(sampleContour),petalContour=sampleContour(petalD);
- const petals=shapePaths.map((d,i)=>svg('path',{d,fill:defColors[i],opacity:0},scene));
- const particles=Array.from({length:44},(_,i)=>({i,n:svg('circle',{r:1,fill:defColors[i%4],opacity:0},scene)}));
+ const petals=shapePaths.map((d,i)=>svg('path',{d,fill:defColors[i],opacity:0},scene)),morphSteps=[-1,-1,-1,-1];
+ const particles=Array.from({length:40},(_,i)=>{
+  const color=defColors[i%4],trail=svg('path',{fill:'none',stroke:color,'stroke-linecap':'round',opacity:0},scene);
+  const tail=svg('path',{fill:'none',stroke:color,'stroke-linecap':'round',opacity:0},scene);
+  const n=svg('circle',{r:1,fill:color,opacity:0},scene);
+  const sparkle=i%10===0?svg('path',{d:'M0 -3.3Q.5 -.5 3.3 0Q.5 .5 0 3.3Q-.5 .5 -3.3 0Q-.5 -.5 0 -3.3Z',fill:color,opacity:0},scene):null;
+  return {i,n,trail,tail,sparkle};
+ });
  const symbol=svg('g',{opacity:0},scene),stem=svg('path',{d:iStem,fill:palette[0]},symbol),point=svg('path',{d:iDot,fill:'#2456D6'},symbol);
- const stripe=svg('path',{d:iFull,fill:'url(#exitStripes)',opacity:0},symbol);
+ const stripeClip=svg('clipPath',{id:'exitStripeClip'},defs);
+ const stripeEdge=svg('rect',{x:-30,y:701,width:160,height:0},stripeClip);
+ const stripe=svg('path',{d:iFull,fill:'url(#exitStripes)',opacity:0,'clip-path':'url(#exitStripeClip)'},symbol);
  brand.style.visibility='hidden';
  const symScale=Math.min(.14,Math.max(.09,W/3500)),unit=Math.min(41,Math.max(29,Math.min(W,H)*.09)),petalRadius=unit*.76,flowerY=cy;
  const sym=(x,y,k)=>'translate('+x+' '+y+') scale('+k+') translate(-50 -344.5)';
- const duration=3450,t0=performance.now();let revealStart=null;const inspect=location.hostname==='127.0.0.1'?Number(new URLSearchParams(location.search).get('inspect')):0;
+ const duration=3970,t0=performance.now();let revealStart=null;const inspect=location.hostname==='127.0.0.1'?Number(new URLSearchParams(location.search).get('inspect')):0;
+ const RELEASE=3100,BURST=2280;
+ const ease5=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};
+ const bez=(a,b,c,d,t)=>{const v=1-t;return v*v*v*a+3*v*v*t*b+3*v*t*t*c+t*t*t*d};
+ const pos=(x,y,s,bx,by)=>'translate('+x+' '+y+') scale('+s+') translate('+(-bx)+' '+(-by)+')';
  function draw(now){
-  const elapsed=inspect||now-t0;if(elapsed>=2760&&(homeReady||elapsed>9500)&&revealStart===null)revealStart=now;const t=elapsed<2760?elapsed:revealStart===null?2760:2760+now-revealStart,g=smooth(phase(t,0,560)),a=smooth(phase(t,560,1200)),f=phase(t,1200,1900),burst=phase(t,1900,2600),zoom=phase(t,2760,3450),scale=mix(k0,k1,g),x=mix(startX,centerX,g),y=mix(startY,centerY,g);
-  backdrop.setAttribute('opacity',String(smooth(phase(t,0,370))));
-  if(t>=370){page.style.opacity='0';page.style.display='none'}
+  const elapsed=inspect||now-t0;
+  if(elapsed>=RELEASE&&(homeReady||elapsed>9500)&&revealStart===null)revealStart=now;
+  const t=elapsed<RELEASE?elapsed:revealStart===null?RELEASE:RELEASE+now-revealStart;
+  const lift=ease5(phase(t,0,500)),scale=mix(k0,k1,lift),x=mix(startX,centerX,lift),y=mix(startY,centerY,lift);
+  backdrop.setAttribute('opacity',String(smooth(phase(t,0,400))));
+  if(t>=400&&page.style.display!=='none'){page.style.opacity='0';page.style.display='none'}
+  // Act 1: lift the original, retain every glyph, then let the i leave first.
+  const iProgress=ease5(phase(t,510,1080)),iX=mix(x+50*scale,cx,iProgress),iY=mix(y+344.5*scale,cy-unit*.92,iProgress)+unit*.92*smooth(phase(t,1430,1720))-Math.sin(iProgress*Math.PI)*unit*.47,
+    iScale=mix(scale,symScale*.78,iProgress),iDetach=smooth(phase(t,480,540));
+  const swallow=smooth(phase(t,1470,1830)),seed=1-.91*swallow;
+  scene.dataset.phase=t<510?'lift':t<1100?'i-move':t<1530?'converge':t<BURST?'bloom':t<RELEASE?'burst':'reveal';
+  set(symbol,{opacity:iDetach*(1-swallow),transform:sym(iX,iY,iScale*seed)});
+  set(clonedDot,{transform:'translate('+x+' '+y+') scale('+scale+')',opacity:1-iDetach});
+  const origins=[];
   for(let i=0;i<gs.length;i++){
-    const b=boxes[i],colored=ix.indexOf(i),startPX=x+b.x*scale,startPY=y+b.y*scale;
-    const u=smooth(phase(t,530+i*10,1100+i*8));
-    let px=mix(startPX,cx,u),py=mix(startPY,cy,u),s=scale*(1-.88*u),o=1-u;
-    if(colored>0){
-      const theta=-Math.PI/4+colored*Math.PI/2;
-      px=mix(startPX,cx+Math.sin(theta)*unit*1.48,a);py=mix(startPY,cy-Math.cos(theta)*unit*1.48,a);
-      s=scale*(1-.62*a);o=1-smooth(phase(t,670,950));
-    }
-    if(colored===0)o=1-smooth(phase(t,540,720));
-    set(gs[i],{transform:'translate('+px+' '+py+') scale('+s+') translate('+(-b.x)+' '+(-b.y)+')',opacity:Math.max(0,o)});
+    const b=boxes[i],colored=ix.indexOf(i),sx=x+b.x*scale,sy=y+b.y*scale;
+    if(i===0){set(gs[i],{transform:pos(sx,sy,scale,b.x,b.y),opacity:1-iDetach});origins[0]={x:iX,y:iY};continue}
+    // All letters slide along slightly arched arcs to the moving i. Stagger from near to far.
+    const arrival=1450+i*3,depart=775+i*3,p=ease5(phase(t,depart,arrival)),arc=Math.sin(Math.PI*p)*unit*.44,
+      gx=mix(sx,iX,p),gy=mix(sy,iY,p)+arc;
+    const s=scale*Math.max(.04,(1-p)*(.96-.14*p));
+    // The monochrome letters remain legible until they actually reach the mark.
+    const fade=smooth(phase(p,.68,1));
+    set(gs[i],{transform:pos(gx,gy,s,b.x,b.y),opacity:1-fade});
+    if(colored>=0)origins[colored]={x:gx,y:gy,arrival};
   }
-  set(clonedDot,{transform:'translate('+x+' '+y+') scale('+scale+')',opacity:1-smooth(phase(t,540,720))});
-  if(t>=540){
-    scene.dataset.phase='gather';
-    const b=boxes[0],iP=smooth(phase(t,540,1160)),seed=1-smooth(phase(t,970,1330))*.90;
-    set(symbol,{opacity:smooth(phase(t,540,720))*(1-smooth(phase(t,1080,1360))),
-     transform:sym(mix(x+b.x*scale,cx,iP),mix(y+344.5*scale,cy,iP),mix(scale,symScale,iP)*seed)});
-  }
-  if(t>=1200)scene.dataset.phase='bloom';
-  // Each colored geometry genuinely reshapes into the petal, not stacked rigid polygons.
-  // Petal tips point inward. A restrained spatial spring opens a whole 4-lobe flower.
-  let bloomScale=.78+.22*spring(t-1190,145,.54);
-  // A single exhale before discharge, amplitude just a few percent.
-  bloomScale*=1-.04*smooth(phase(t,1630,1800));
-  const rotation=-Math.PI/4+.44*spring(t-1080,120,.76);
-  const burstEase=smooth(phase(t,1900,2180));
+  // Act 2: charged color comes OUT of the i, first as the four signature shapes.
+  // A shared spring and a true contour morph make the flower a single composition.
+  const bloomScale=(.82+.18*spring(t-1670,145,.54))*(1-.055*smooth(phase(t,2080,2260))),
+    rotation=-Math.PI/4+.37*spring(t-1610,120,.72),burstEase=smooth(phase(t,BURST,BURST+260));
   for(let i=0;i<4;i++){
-    const start=boxes[ix[i]],base=-Math.PI/4+i*Math.PI/2;
-    const q=smooth(phase(t,650+i*13,1100+i*12));
-    const m=smooth(phase(t,1000+i*16,1390+i*16));
-    const theta=base+(rotation+Math.PI/4)*m;
-    // Wide enough through the morph, then close the petal tips toward their shared centre.
-    const d=mix(unit*1.48,petalRadius*bloomScale,m),s=mix(unit*.49,unit*bloomScale,m);
-    const flowerX=cx+Math.sin(theta)*(d+burstEase*unit*.80),flowerY=cy-Math.cos(theta)*(d+burstEase*unit*.80);
-    const pX=mix(x+start.x*scale,flowerX,q),pY=mix(y+start.y*scale,flowerY,q);
-    const turn=mix(-.18+i*.08,theta,m)*180/Math.PI;
-    set(petals[i],{d:smoothPath(contours[i],petalContour,m),
-      opacity:smooth(phase(t,650+i*13,910+i*12))*(1-smooth(phase(t,1900,2130))),
-      transform:'translate('+pX+' '+pY+') rotate('+turn+') scale('+(s*(1-burstEase*.8))+')'});
+    const base=-Math.PI/4+i*Math.PI/2,m=smooth(phase(t,1550+i*24,1860+i*18)),
+      theta=base+(rotation+Math.PI/4)*m,arr=origins[i]?.arrival??1120,
+      release=ease5(phase(t,arr-70,1630+i*30)),d=mix(unit*1.50,petalRadius*bloomScale,m),
+      r=mix(unit*.48,unit*bloomScale,m),dx=cx+Math.sin(theta)*(d+burstEase*unit*.67),dy=cy-Math.cos(theta)*(d+burstEase*unit*.67),
+      source=origins[i]||{x:iX,y:iY},px=mix(source.x,dx,release),py=mix(source.y,dy,release),
+      turn=mix(-.24+i*.08,theta,m)*180/Math.PI;
+    const appear=smooth(phase(t,arr-100,arr+80)),size=r*(.24+.76*spring(t-arr+100,230,.72))*(1-burstEase*.8);
+    const step=Math.round(m*90);if(step!==morphSteps[i]){petals[i].setAttribute('d',smoothPath(contours[i],petalContour,step/90));morphSteps[i]=step}
+    set(petals[i],{opacity:appear*(1-smooth(phase(t,BURST,BURST+240))),
+      transform:'translate('+px+' '+py+') rotate('+turn+') scale('+size+')'});
   }
-  if(t>=1900){
-    scene.dataset.phase='burst';
+  // Act 3: velocity-continuous cubic flight, fine tapered light trails, no big flat circles.
+  if(t>=BURST){
     for(const p of particles){
-      const i=p.i,j=i%4,ang=-Math.PI*.75+j*Math.PI/2+.44,delta=((i*17)%11-5)*.115,rr=unit*(1.9+(i%7)*.10),fromX=cx+Math.cos(ang)*unit*.84,fromY=flowerY+Math.sin(ang)*unit*.84;
-      const apexX=cx+Math.cos(ang+delta)*rr,apexY=flowerY+Math.sin(ang+delta)*rr;
-      const u=phase(t,1900+(i%6)*13,2490+(i%7)*12),v=out(phase(u,0,.33)),w=smooth(phase(u,.33,1));
-      const toX=cx+(i%3-1)*symScale*24,toY=cy+((i*37)%640-320)*symScale;
-      let px=mix(mix(fromX,apexX,v),toX,w),py=mix(mix(fromY,apexY,v),toY,w),r=(1.6+(i%5)*.65)*(1-.62*w);
-      set(p.n,{cx:px,cy:py,r,opacity:u>0&&u<1?Math.min(1,u*18,(1-u)*9):0});
+      const i=p.i,j=i%4,ang=-Math.PI*.75+j*Math.PI/2+.37,spread=((i*17)%11-5)*.16,
+        rr=unit*(2.7+(i%7)*.23),fromX=cx+Math.cos(ang)*unit*.86,fromY=cy+Math.sin(ang)*unit*.86,
+        c1x=cx+Math.cos(ang+spread)*rr,c1y=cy+Math.sin(ang+spread)*rr,
+        c2x=cx+Math.cos(ang+spread+.74)*rr*.80,c2y=cy+Math.sin(ang+spread+.74)*rr*.80,
+        destX=cx+((i*31)%21-10)*symScale,destY=cy+((i*41)%610-305)*symScale,
+        u=phase(t,BURST+(i%5)*11,2960+(i%7)*12);
+      const point=v=>{v=clamp(v);return{x:bez(fromX,c1x,c2x,destX,v),y:bez(fromY,c1y,c2y,destY,v)}};
+      const front=point(u),mid=point(u-.045),end=point(u-.095),
+        opacity=u>0&&u<1?Math.min(1,u*21,(1-u)*13):0,
+        r=(1.03+(i%5)*.25)*(1-.55*smooth(phase(u,.65,1)));
+      set(p.n,{cx:front.x,cy:front.y,r,opacity:opacity*.94});
+      set(p.trail,{d:'M'+mid.x+' '+mid.y+'L'+front.x+' '+front.y,'stroke-width':r*1.06,opacity:opacity*.55});
+      set(p.tail,{d:'M'+end.x+' '+end.y+'L'+mid.x+' '+mid.y,'stroke-width':r*.48,opacity:opacity*.25});
+      if(p.sparkle)set(p.sparkle,{transform:'translate('+front.x+' '+front.y+') rotate('+u*85+') scale('+(r*.74)+')',opacity:opacity*.7});
     }
-    stripe.setAttribute('opacity',String(smooth(phase(t,2120,2530))));
-    set(symbol,{opacity:smooth(phase(t,2200,2500)),transform:sym(cx,cy,symScale*(.29+.71*spring(t-2170,170,.69)))});
+    const charge=smooth(phase(t,2520,3020));
+    set(stripeEdge,{y:mix(701,-12,charge),height:713*charge});stripe.setAttribute('opacity',String(smooth(phase(t,2500,2710))));
+    set(symbol,{opacity:smooth(phase(t,2500,2780)),transform:sym(cx,cy,symScale*(.32+.68*spring(t-2480,170,.69)))});
   }
-  if(t>=2760){
-    scene.dataset.phase='reveal';
-    const u=smooth(zoom),cover=Math.max(W/100*1.12,H/496*1.17),s=symScale*Math.pow(cover/symScale,u);
-    // The stem is the aperture; the actual main page is never scaled, clipped or re-laid out.
-    // Shift its centre into the viewport as the i grows, so the final stem covers all four corners.
-    const yy=mix(cy,H/2-(452-344.5)*s,smooth(phase(zoom,.1,.95))),tr=sym(cx,yy,s);
+  if(t>=RELEASE){
+    const zoom=phase(t,RELEASE,duration),u=ease5(zoom),cover=Math.max(W/100*1.12,H/496*1.17),
+      s=symScale*Math.pow(cover/symScale,u),yy=mix(cy,H/2-(452-344.5)*s,smooth(phase(zoom,.1,.95))),tr=sym(cx,yy,s);
     set(symbol,{transform:tr,opacity:1-smooth(phase(zoom,.1,.55))});
-    set(cut,{transform:tr,opacity:1});stripe.setAttribute('opacity','1');
+    set(cut,{transform:tr,opacity:1});stripe.setAttribute('opacity','1');set(stripeEdge,{y:-12,height:713});
   }
   if(inspect&&t<duration)return;if(t<duration){raf=requestAnimationFrame(draw);return}
   scene.dataset.phase='done';scene.classList.remove('playing');scene.replaceChildren();page.style.display='none';replay.hidden=false;document.title='退场完成 · 犬笠工作室';
