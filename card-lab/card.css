@@ -290,3 +290,61 @@ html.sheet,.sheet body{background:#fff;color:#28252a;color-scheme:light}
 .finish.depth-trim{clip-path:var(--depth-mask);-webkit-clip-path:var(--depth-mask)}
 .sheet .depth-plate{transform:none!important}
 @media(prefers-reduced-motion:reduce){.depth-plate{transform:none!important}}
+
+
+/* Stable mobile pipeline, fixed for the lifetime of the page. When the card
+   is touched, never toggle between preserve-3d, perspective and flat.
+   The visible sheet is one rounded, flat stacking context. Only the active
+   side exists in the rendering tree; no competing back-facing surface. */
+html:not(.sheet) .stage.touch-safe{perspective:none}
+html:not(.sheet) .stage.touch-safe :is(.tilt,.rotator,.face,.die-cut){transform-style:flat}
+html:not(.sheet) .stage.touch-safe .tilt,
+html:not(.sheet) .stage.touch-safe .portrait,
+html:not(.sheet) .stage.touch-safe .depth-plate,
+html:not(.sheet) .stage.touch-safe .finish i{will-change:auto}
+html:not(.sheet) .stage.touch-safe .rotator{
+ transform:none;transition:none;transform-origin:center
+}
+html:not(.sheet) .stage.touch-safe .face{
+ transform:none;backface-visibility:visible;-webkit-backface-visibility:visible
+}
+html:not(.sheet) .stage.touch-safe .face[aria-hidden=true]{display:none}
+html:not(.sheet) .stage.touch-safe .die-cut{
+ -webkit-mask-image:none;mask-image:none;
+ -webkit-clip-path:none;clip-path:none;
+ border-radius:5.2% / 3.7223%;overflow:hidden;
+ /* The ink is opaque and fills the rounded die. Avoid a second clip/mask
+    on the transformed parent that could invalidate SVG children. */
+}
+html:not(.sheet) .stage.touch-safe .finish:not(.trim),
+html:not(.sheet) .stage.touch-safe .edge-reflect,
+html:not(.sheet) .stage.touch-safe .back .prism{
+ -webkit-clip-path:none;clip-path:none;
+}
+
+
+/* The exact source vector is retained for desktop/print. On touch, cache
+   the original contour, gradient fade and relief as transparent textures;
+   the animated element no longer has live SVG cross-document masks. */
+.touch-portrait,.touch-relief{display:none}
+html:not(.sheet) .touch-safe.touch-raster .touch-portrait,
+html:not(.sheet) .touch-safe.touch-raster .touch-relief{display:block;object-fit:fill}
+html:not(.sheet) .touch-safe.touch-raster svg.portrait,
+html:not(.sheet) .touch-safe.touch-raster .depth-plate>svg{display:none}
+[data-element="fire"]{--stable-trim:url(assets/trim-fire.webp)}
+[data-element="space"]{--stable-trim:url(assets/trim-space.webp)}
+[data-element="wind"]{--stable-trim:url(assets/trim-wind.webp)}
+[data-element="none"]{--stable-trim:url(assets/trim-none.webp)}
+[data-element="space"] [data-depth="far"]{--stable-trim:url(assets/trim-space-edge.webp)}
+[data-element="space"] [data-depth="near"]{--stable-trim:url(assets/trim-space-front.webp)}
+[data-element="wind"] [data-depth="far"]{--stable-trim:url(assets/trim-wind-edge.webp)}
+[data-element="wind"] [data-depth="near"]{--stable-trim:url(assets/trim-wind-front.webp)}
+html:not(.sheet) .touch-safe .trim{
+ -webkit-clip-path:none;clip-path:none;
+ -webkit-mask:var(--stable-trim) center/100% 100% no-repeat;
+ mask:var(--stable-trim) center/100% 100% no-repeat;
+}
+html:not(.sheet) .touch-safe .edge-reflect::after{
+ transform:translate(var(--dx,var(--prism-x,0%)),var(--dy,0%))
+}
+html.sheet .stage img.touch-portrait,html.sheet .stage img.touch-relief{display:none!important}

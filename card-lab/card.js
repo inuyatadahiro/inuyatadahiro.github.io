@@ -19,7 +19,16 @@ function interactiveCard(){
 const byId = id => document.getElementById(id);
 const stage=byId('stage'), flip=byId('flip'), foil=byId('foil'), portrait=byId('portrait'), zoom=byId('zoom'), viewer=byId('viewer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// Touch devices use a genuinely flat composition, not nested GPU 3D
+// contexts. The same deterministic path can be exercised on desktop.
+const touchSafe=matchMedia('(any-pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  new URLSearchParams(location.search).get('stable')==='1';
+if(touchSafe)stage.classList.add('touch-safe');
+const rotator=stage.querySelector('.rotator');
+const faces=[...stage.querySelectorAll('.face')];
 const style=stage.style, cutout=stage.querySelector('.portrait');
+const portraits=[...stage.querySelectorAll('.portrait')];
+let cachedInkReady=false;
 const depths=[...stage.querySelectorAll('.depth-plate')].map(el=>({style:el.style, gain:el.dataset.depth==='near'?2.65:1.32}));
 const tilt=stage.querySelector('.tilt').style, reverse=stage.querySelector('.back').style;
 const film=typeof makeFilm==='function' ? makeFilm(stage) : null;
@@ -27,7 +36,11 @@ const turnMS=720;
 style.setProperty('--turn-duration',turnMS+'ms');
 let flipRaf=0,when=0;
 let x=0,y=0,tx=0,ty=0,raf=0,light=true,rear=false,large=false,turning=false,hover=false;
-let turnTimer, prev=0, releasedAt=0, releaseX=0, releaseY=0;
+let turnTimer, prev=0, releasedAt=0, releaseX=0, releaseY=0, flipTarget=null;
+if(touchSafe){
+ const raster=[...stage.querySelectorAll('.touch-portrait,.touch-relief')];
+ Promise.all(raster.map(img=>img.decode())).then(()=>{cachedInkReady=true;if(!hover&&!turning)stage.classList.add('touch-raster')}).catch(()=>{});
+}
 const frameProps=['--spot','--spotY','--prism-x','--prism-strength'];
 let bounds;
 function invalidate(){bounds=null}
@@ -42,7 +55,8 @@ function reset(force=false){
     stage.classList.remove('tracking');
     film?.render(false,0,0,0);
     tilt.removeProperty('transform');
-    cutout.style.removeProperty('transform');
+    for(const img of portraits)img.style.removeProperty('transform');
+    if(cachedInkReady && !turning)stage.classList.add('touch-raster');
     for(const {style} of depths)style.removeProperty('transform');
     bounds=null;
     frameProps.forEach(k=>reverse.removeProperty(k))
@@ -65,18 +79,23 @@ function paint(now){
   prev=now;
   const local=rear?-x:x;
   const strength=Math.min(1,Math.hypot(x,y));
-  tilt.transform='rotateX('+(-y*8.25).toFixed(3)+'deg) rotateY('+(x*10.3).toFixed(3)+'deg)';
+  if(touchSafe){
+    // Approximate the near-frontal projection with a single affine matrix.
+    // No perspective/backface layers, no Z-depth compositing during a touch.
+    const sx=1-.025*Math.abs(x),sy=1-.018*Math.abs(y);
+    tilt.transform='matrix('+[sx,-x*.028,-y*.035,sy,0,0].map(n=>n.toFixed(4)).join(',')+')';
+  }else tilt.transform='rotateX('+(-y*8.25).toFixed(3)+'deg) rotateY('+(x*10.3).toFixed(3)+'deg)';
   if(rear){
     reverse.setProperty('--spot',50+local*50+'%');
     reverse.setProperty('--spotY',50+y*50+'%');
     reverse.setProperty('--prism-x',(x*54+y*32).toFixed(2)+'%');
     reverse.setProperty('--prism-strength',Math.min(.83,1.23*strength).toFixed(3));
   }else{
-    cutout.style.transform='translate3d('+(x*.7).toFixed(3)+'%,'+(y*.358).toFixed(3)+'%,0)';
+    for(const img of portraits)img.style.transform=(touchSafe?'translate(':'translate3d(')+(x*.7).toFixed(3)+'%,'+(y*.358).toFixed(3)+'%'+(touchSafe?')':',0)');
     // Match the existing smoothed pose. Near relief moves farther than the
     // paper cutout; each local foil mask moves with the same plane.
     for(const {style,gain} of depths){
-      style.transform='translate3d('+(x*gain).toFixed(3)+'%,'+(y*gain*.67).toFixed(3)+'%,0)';
+      style.transform=(touchSafe?'translate(':'translate3d(')+(x*gain).toFixed(3)+'%,'+(y*gain*.67).toFixed(3)+'%'+(touchSafe?')':',0)');
     }
   }
   film?.render(rear,x,y,Math.min(1,strength*(rear?1.52:2.2)));
@@ -104,9 +123,9 @@ stage.addEventListener('pointerleave',()=>reset());
 stage.addEventListener('pointercancel',()=>reset());
 stage.addEventListener('lostpointercapture',()=>{if(hover)reset()});
 stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')reset()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)reset(true)});
-reduced.addEventListener('change',()=>reset(true));
-window.addEventListener('blur',()=>reset(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){reset(true);if(turning)settle()}});
+reduced.addEventListener('change',()=>{reset(true);if(turning)settle()});
+window.addEventListener('blur',()=>{reset(true);if(turning)settle()});
 // At t=.32 the bevel is edge-on. Light the face that is currently visible.
 function glint(now) {
  flipRaf=0;
@@ -122,24 +141,48 @@ function glint(now) {
  reverse.setProperty('--spotY',(30+38*p)+'%');
  if(t<1)flipRaf=requestAnimationFrame(glint);
 }
-function settle(){
- cancelAnimationFrame(flipRaf);flipRaf=0;
- reverse.removeProperty('--spot');reverse.removeProperty('--spotY');
- film?.render(false,0,0,0);
- clearTimeout(turnTimer);turning=false;stage.classList.remove('turning')
-}
-stage.querySelector('.rotator').addEventListener('transitionend',e=>{if(e.target===e.currentTarget && e.propertyName==='transform')settle()});
-function showFace(back, animate=true){
- reset(true);rear=back;
- turning=animate && !reduced.matches;
- stage.classList.toggle('turning',turning);
+function activateFace(back){
+ rear=back;
  stage.classList.toggle('is-back',rear);
  flip.setAttribute('aria-pressed',rear);flip.querySelector('span').textContent=rear?'查看正面':'查看卡背';
  portrait.disabled=rear;
- for(const face of stage.querySelectorAll('.face')){
+ for(const face of faces){
    const hide=face.classList.contains('back')!==rear;face.inert=hide;face.setAttribute('aria-hidden',hide)
  }
+}
+function flatTurn(now){
+ flipRaf=0;
+ if(!turning)return;
+ if(!when)when=now;
+ const t=Math.min(1,Math.max(0,(now-when)/turnMS));
+ const ease=t*t*(3-2*t);
+ // The printed side swaps only at the narrowest point; never stack faces.
+ if(t>=.5 && rear!==flipTarget)activateFace(flipTarget);
+ const edge=Math.max(.045,Math.abs(Math.cos(Math.PI*ease)));
+ rotator.style.transform='scaleX('+edge.toFixed(4)+')';
+ if(light)film?.render(rear,(t-.5)*1.7,.22,Math.sin(Math.PI*t)*.68);
+ if(t<1)flipRaf=requestAnimationFrame(flatTurn);else settle();
+}
+function settle(){
+ cancelAnimationFrame(flipRaf);flipRaf=0;
+ if(touchSafe && flipTarget!==null){activateFace(flipTarget);rotator.style.removeProperty('transform');flipTarget=null;}
+ reverse.removeProperty('--spot');reverse.removeProperty('--spotY');
+ film?.render(false,0,0,0);
+ clearTimeout(turnTimer);turning=false;stage.classList.remove('turning');if(cachedInkReady)stage.classList.add('touch-raster')
+}
+stage.querySelector('.rotator').addEventListener('transitionend',e=>{if(e.target===e.currentTarget && e.propertyName==='transform')settle()});
+function showFace(back, animate=true){
+ reset(true);
+ turning=animate && !reduced.matches;
+ stage.classList.toggle('turning',turning);
  clearTimeout(turnTimer);cancelAnimationFrame(flipRaf);
+ if(touchSafe && turning){
+   flipTarget=back;when=0;
+   flipRaf=requestAnimationFrame(flatTurn);
+   turnTimer=setTimeout(settle,turnMS+140);
+   return;
+ }
+ activateFace(back);
  if(turning){
    if(film && light){
      when=0;flipRaf=requestAnimationFrame(glint);

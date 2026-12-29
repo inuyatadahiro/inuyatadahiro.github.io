@@ -180,7 +180,8 @@ if(typeof document==='undefined'){
 }
 
 function makeFilm(stage) {
-  const compact=matchMedia('(pointer:coarse)').matches;
+  const compact=matchMedia('(pointer:coarse)').matches || stage.classList.contains('touch-safe');
+  const touchSafe=stage.classList.contains('touch-safe');
   const w=Math.min(compact?420:504,Math.round(stage.clientWidth*Math.min(1.27,devicePixelRatio)));
   const h=Math.round(w*88/63);
   const fields=new Set();
@@ -212,7 +213,7 @@ function makeFilm(stage) {
   canvas=newSheet();
   if(window.Worker && canvas.transferControlToOffscreen){
     try {
-      worker=new Worker('foil.js?v=13');
+      worker=new Worker('foil.js?v=13.2');
       worker.onerror=()=>{fallback();local()};
       worker.onmessage=({data:key})=>{
         if(key!=='vortex')return receive(key);
@@ -266,7 +267,7 @@ function makeFilm(stage) {
   const rims=[...stage.querySelectorAll('.ray-rim')].map(el=>el.style);
   const skyLayer=layer('sky'),goldLayer=layer('gilt');
   const trims=[...stage.querySelectorAll('.trim')].map(el=>el.style);
-  const shift=(sx,sy)=>'translate3d('+sx.toFixed(2)+'%,'+sy.toFixed(2)+'%,0)';
+  const shift=(sx,sy)=>(touchSafe?'translate(':'translate3d(')+sx.toFixed(2)+'%,'+sy.toFixed(2)+'%'+(touchSafe?')':',0)');
   let lastStrength=-1;
   // The background pass and the back share a worker. Do not enqueue
   // obsolete touch poses. The DOM only needs one small screen layer.
@@ -318,10 +319,11 @@ function makeFilm(stage) {
 
   function illuminate(x,y,amount) {
     const a=Math.min(1,amount);
-    if(active&&worker){
-      if(!stage.classList.contains('has-underprint')){
-        stage.classList.add('has-underprint');lastStrength=-1;
-      }
+    // A worker completing setup mid-drag must not replace the active layers.
+    if(active&&worker && !stage.matches('.tracking,.turning') && !stage.classList.contains('has-underprint')){
+      stage.classList.add('has-underprint');lastStrength=-1;
+    }
+    if(active&&worker&&stage.classList.contains('has-underprint')){
       if(lastStrength!==a){
         veil.style.opacity=a.toFixed(3);
         for(const trim of trims)trim.opacity=(.62*a).toFixed(3);
