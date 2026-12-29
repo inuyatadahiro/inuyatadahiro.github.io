@@ -1,0 +1,284 @@
+@font-face{font-display:swap;font-family:PaluDisplay;src:url(assets/palu-display.woff);font-weight:700;}
+@font-face{font-display:swap;font-family:PaluNote;src:url(assets/palu-note.woff);}
+@font-face{font-display:swap;font-family:NoteExt;src:url(assets/gothic-sc-extra.woff)}
+@font-face{font-display:swap;font-family:DisplayExt;src:url(assets/heading-extra.woff);font-weight:700}
+@font-face{font-display:swap;font-family:Inter;src:url(assets/inter-400-normal.woff2)}
+@font-face{font-display:swap;font-family:Mono;src:url(assets/ibm-plex-mono-400-normal.woff2)}
+@font-face{font-display:swap;font-family:Display;src:url(assets/heading.woff?v=9);font-weight:700}
+@font-face{font-display:swap;font-family:Inter;src:url(assets/inter-bold.woff);font-weight:700}
+@font-face{font-display:swap;font-family:Note;src:url(assets/gothic-sc.woff?v=9)}
+@font-face{font-display:swap;font-family:Score;src:url(assets/stats.woff);font-weight:700}
+*{box-sizing:border-box}
+html{background:#0d1520;color:#f6ead4;color-scheme:dark}
+body{margin:0;isolation:isolate;min-height:100svh;font:1rem/1.5 Inter,Note,NoteExt,PaluNote,"PingFang SC","Microsoft YaHei",sans-serif;--top:max(env(safe-area-inset-top),0px);--bottom:max(env(safe-area-inset-bottom),0px);--head:76px;--bar:137px;--pad:16px;background:radial-gradient(ellipse at 46% 37%,#304253 0,#172737 42%,#101b29 65%,#0b131f 100%);overflow-x:clip}
+body::after,body::before{content:"";inset:0;position:fixed;z-index:-1;pointer-events:none}
+body::before{background-image:url(assets/silk.svg);opacity:.12;mask-image:linear-gradient(130deg,black 2%,transparent 37%,transparent 62%,black)}
+body::after{background-image:url(assets/grain.webp);opacity:.21;mix-blend-mode:soft-light}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;white-space:nowrap;-webkit-tap-highlight-color:transparent;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;transition:background .2s,color .2s,opacity .2s}
+button:focus-visible{outline:2px solid #f3ca7c;outline-offset:3px}
+button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+button:disabled{cursor:default;opacity:.35}
+.resources{position:absolute;overflow:hidden}
+.mast{display:flex;justify-content:space-between;align-items:center;height:calc(var(--head) + var(--top));padding:var(--top) clamp(16px,3vw,52px) 0;position:relative;z-index:2}
+.mast h1{display:flex;align-items:center;margin:0;gap:13px;font-size:1rem;font-weight:400}
+.mast strong{font:700 1.36rem/1 Display,DisplayExt,PaluDisplay,sans-serif;letter-spacing:.045em}
+.mast h1>span:last-child{font-size:.9rem;color:#d2c8b7;letter-spacing:.09em;border-left:1px solid #e6c8985c;padding-left:16px;line-height:1}
+.crest{height:32px;width:32px;display:grid;place-items:center;border-radius:9px 7px 8px 6px;background:#a83422;box-shadow:inset 0 0 0 2px #a83422,inset 0 0 0 3px #ffd69a80;transform:rotate(-6deg);color:#ffdfae}
+.crest svg{width:22px;height:22px}
+#zoom{background:#0c182553;color:#e6dbc6;border:1px solid #ddcfb336;border-radius:50%}
+main{display:flex;flex-direction:column;min-height:calc(100svh - var(--head) - var(--top));align-items:center;justify-content:center;gap:18px;padding:var(--pad) 0 calc(26px + var(--bottom))}
+.viewer{width:100%;display:grid;place-items:center}
+.stage{position:relative;width:clamp(min(282px,94vw),calc((100svh - var(--head) - var(--top) - var(--pad) - var(--bar) - var(--bottom) - 17px) * .715909),min(94vw,610px));aspect-ratio:63/88;--turn-duration:.72s;container-type:inline-size;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--rx:0deg;--ry:0deg;--sheen:-6%;--intensity:.14;--spot:28%;--spotY:15%}
+.stage:is(.tracking,.turning){perspective:1500px}
+.rotator:before{position:absolute;inset:1%;border-radius:6cqw;content:"";box-shadow:0 5cqw 8cqw -1cqw #01050aba,0 1.5cqw 2cqw #02081587}
+.tilt,.rotator,.face,.print{position:absolute;inset:0;width:100%;height:100%}
+.rotator,.turning .tilt{transform-style:preserve-3d}
+.tracking .tilt{transform-style:flat;will-change:transform}
+.turning .rotator{transition:transform var(--turn-duration) cubic-bezier(.37,.03,.15,1)}
+.stage.is-back .rotator{transform:rotateY(180deg)}
+.face{border-radius:5.2% / 3.7223%;background:transparent;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 .24cqw .055cqw #797486,0 .41cqw .1cqw #1b1008;pointer-events:none;isolation:isolate}
+.turning .front{transform:translateZ(.25px)}
+.back{transform:rotateY(180deg)}
+.turning .back{transform:rotateY(180deg) translateZ(.25px)}
+.print{display:block;overflow:hidden}
+.print text{white-space:pre}
+.display{font-family:Display,DisplayExt,PaluDisplay,'PingFang SC','Microsoft YaHei',sans-serif;font-weight:700}
+.stats{font-family:Score,Inter,sans-serif;font-weight:700}
+.front{--rules:#fffbf0;--ability:#ffd688;--keyline:#230e18;--weight:3px}
+#rules{font-family:Note,NoteExt,PaluNote,"PingFang SC",sans-serif;fill:var(--rules)}
+.skill-title,.damage-number,.damage-kind{paint-order:stroke fill;stroke:var(--keyline);stroke-width:var(--weight);stroke-linejoin:round}
+.damage-kind{font-weight:400;fill:#f8e9d1;stroke-width:1.6px}
+#move .effect{font-size:33px;letter-spacing:0}
+#move .amount{font-weight:700}
+.polish{display:none}
+.effect{font-family:Inter,Note,NoteExt,PaluNote,"PingFang SC",sans-serif;font-size:34.5px;letter-spacing:.27px;fill:var(--rules);paint-order:stroke fill;stroke:var(--keyline);stroke-width:calc(var(--weight)*.72);stroke-linejoin:round}
+.affinity{font:32px Note,NoteExt,PaluNote,sans-serif;letter-spacing:2.3px;fill:#fff9ef;stroke:#fff9ef;stroke-width:.46}
+.multiplier{font:600 34px Inter,sans-serif;letter-spacing:-1.4px;stroke:none}
+.portrait{transition:opacity .27s;transform-origin:center}
+.tracking .portrait{will-change:transform}
+.without .portrait{opacity:0}
+.foil{mix-blend-mode:screen;opacity:var(--intensity)}
+.sweep{transform:translateX(var(--sheen))}
+.edge-reflect{position:absolute;inset:0;padding:var(--rim);background:radial-gradient(ellipse at var(--spot) var(--spotY),#fffef0 0%,#ffedb79c 8%,transparent 42%);-webkit-mask:linear-gradient(black,black) content-box,linear-gradient(black,black);mask:linear-gradient(black,black) content-box,linear-gradient(black,black);-webkit-mask-composite:xor;mask-composite:exclude;mix-blend-mode:screen}
+.glints{opacity:.89}
+/* Only the rim catches this secondary, narrow spectrum. */
+.stage:is(.tracking,.turning) .edge-reflect::after{content:"";position:absolute;inset:-54%;opacity:var(--strength,var(--prism-strength,0));transform:translate3d(var(--dx,var(--prism-x,0%)),var(--dy,0%),0);background:repeating-linear-gradient(124deg,transparent 0 6%,#78a1fa88 7%,#8ef7fce6 8%,#ffffcd 9%,#ffb3ceac 10%,transparent 11% 18%)}
+.matte .edge-reflect,.matte .foil,.matte .prism{display:none}
+.matte .glints{filter:none;opacity:.7}
+.stage:not(.turning) .face[aria-hidden=true]{visibility:hidden}
+.controls{display:flex;align-items:center;justify-content:center;max-width:calc(100% - 20px);border:1px solid #ecce963d;box-shadow:0 7px 28px #0308134a,inset 0 1px #faeed409;background:#0e1824ed;border-radius:99px;padding:5px 8px;color:#f2e8d5;position:relative;z-index:1}
+.controls button{padding:0 21px;border-radius:99px;font-size:.9375rem;letter-spacing:.04em;position:relative}
+.controls button+button:before{position:absolute;left:0;height:16px;width:1px;content:"";background:#ffdfaa38}
+.controls svg{color:#f0c68b}
+.slash{display:none}
+#portrait[aria-pressed=true] .slash{display:block}
+#foil i{display:block;border-radius:99px;background:#485565;padding:3px;width:34px;transition:background .2s}
+#foil i:before{display:block;content:"";width:14px;height:14px;border-radius:50%;background:#f6eede;transition:transform .2s}
+#foil[aria-checked=true] i{background:#efc786}
+#foil[aria-checked=true] i:before{transform:translateX(14px);background:#452810}
+@media(max-height:555px){.stage{touch-action:pan-y pinch-zoom}}
+@media(hover:hover){button:not(:disabled):hover,#zoom:hover{background:#fff1c91a;color:#fff3ce}.stage{cursor:grab}.stage:active{cursor:grabbing}}
+@media(max-width:600px),(max-height:790px){
+body{--head:62px;--bar:122px;--pad:8px}
+main{gap:12px;padding-bottom:calc(16px + var(--bottom))}
+.mast h1{gap:10px}.mast strong{font-size:1.125rem}.mast h1>span:last-child{font-size:.875rem;padding-left:12px;letter-spacing:.04em}
+.crest{width:27px;height:27px}.crest svg{width:19px}
+.controls{padding:4px}
+.controls button{font-size:.875rem;padding-inline:clamp(9px,3.8vw,17px);letter-spacing:0;gap:6px}
+.controls button svg{width:19px;height:19px}
+}
+@media(max-width:359px){.controls button{padding-inline:8px}.controls button svg{width:17px}.mast h1{gap:7px}.mast{padding-inline:10px}}
+body.zoomed{height:100dvh;overflow:hidden}
+.zoomed .mast{position:fixed;z-index:9;right:0;top:0}
+.zoomed .mast h1,.zoomed .controls{display:none}
+.zoomed #zoom{background:#0c1628e8;border-color:#d7c59b;box-shadow:0 3px 15px #0006}
+.zoomed .viewer{position:fixed;inset:0;z-index:8;background:#07101cf7;overflow:auto;place-items:safe center;overscroll-behavior:contain}
+.zoomed .stage{width:min(148vw,890px);margin:64px 20px 24px;touch-action:pan-x pan-y pinch-zoom;cursor:auto}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}.tilt{transform:none}}
+
+
+.print .imprint{opacity:.88}
+@media(max-width:600px){.zoomed .stage{margin:calc(62px + var(--top)) 12px 24px}}
+
+/* Composite each rounded, flat sheet before any perspective transform.
+   The turn keeps its own 3D context, separate from clipping and masking. */
+.die-cut{position:absolute;inset:0;isolation:isolate;overflow:hidden;transform-style:flat;border-radius:5.2% / 3.7223%;-webkit-clip-path:inset(0 round 5.2% / 3.7223%);clip-path:inset(0 round 5.2% / 3.7223%)}
+@supports (-webkit-touch-callout:none){.die-cut{-webkit-mask-image:-webkit-linear-gradient(white,white)}}
+.frame-finish{position:absolute;inset:0;pointer-events:none}
+.frame-finish,.finish,.edge-reflect,.back .prism{overflow:hidden;border-radius:5.2% / 3.7223%}
+.finish:not(.trim),.edge-reflect,.back .prism{-webkit-clip-path:inset(0 round 5.2% / 3.7223%);clip-path:inset(0 round 5.2% / 3.7223%)}
+.front .frame-finish{-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.front{--fade:linear-gradient(178deg,transparent 0% 51%,#0001 54%,#0007 59%,#000e 64%,#000 68% 100%)}
+.specks{mix-blend-mode:screen;opacity:calc(.55 + var(--intensity)*.54)}
+.matte .specks{display:none}
+.spark-reflex{pointer-events:none;opacity:calc(var(--intensity)*.61)}
+.front .glints{filter:none;opacity:.92}
+.front .print .sweep{transform:translateX(var(--sheen));}
+.stage.matte .glints{opacity:.7;filter:none}
+
+/* The diffractive overprint is separate from the foil under the cutout.
+   The darker sections of each alpha mask keep the ink sharply readable. */
+.stage:not(.tracking,.turning) .prism{display:none}
+.prism{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  border-radius:inherit;mix-blend-mode:screen;
+  -webkit-mask-image:var(--ink-mask);mask-image:var(--ink-mask);
+}
+
+/* All fronts share the same two precomputed gratings. The masks are
+   registered to the paper and do not move with the diffraction beams. */
+.finish {
+ position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;
+}
+.stage:not(.tracking,.turning) .finish,.matte .finish{visibility:hidden}
+.sky,.gilt{
+ -webkit-mask:var(--plate) center/100% 100% no-repeat;
+ mask:var(--plate) center/100% 100% no-repeat;
+ mix-blend-mode:screen;
+}
+.sky{--plate:url(assets/mask-sky.webp);background:#000 url(assets/foil-weave.webp) center/100% 100%}
+.gilt{--plate:url(assets/mask-gilt.webp)}
+[data-element="space"] .sky{--plate:url(assets/mask-space-sky.webp)}
+[data-element="space"] .gilt{--plate:url(assets/mask-space-gilt.webp)}
+[data-element="wind"] .sky{--plate:url(assets/mask-wind-sky.webp)}
+[data-element="wind"] .gilt{--plate:url(assets/mask-wind-gilt.webp)}
+.finish i{position:absolute;display:block;inset:-42% -61%;background-size:100% 100%;background-repeat:no-repeat}
+.stage:is(.tracking,.turning) .finish i{will-change:transform}
+.stage.has-underprint .sky i,.stage.has-underprint .gilt i{will-change:auto}
+.ray-a{background-image:url(assets/spectrum-a.webp)}
+.ray-b{background-image:url(assets/spectrum-b.webp);opacity:.67;mix-blend-mode:screen}
+.sky .ray-a{mix-blend-mode:screen}
+.ray-gold{background-image:repeating-linear-gradient(122deg,transparent 0 4%,#ff9e2744 7%,#fff9b5 9%,#fffef7 9.6%,#ffbb3d45 11%,transparent 13% 18%)}
+.trim{clip-path:url(#foilShapes);-webkit-clip-path:url(#foilShapes)}
+.finish .ray-rim{
+ inset:-46% -60%;
+ background-image:repeating-linear-gradient(118deg,transparent 0 3.7%,#8e73ea59 4.7%,#66b4ffc9 5.2%,#9bf9e7ce 5.94%,#fffced 6.24%,#ffffb790 6.78%,#fa9b7ba6 7.3%,#f376b17d 7.83%,transparent 9.3% 16.9%);
+}
+@media(prefers-reduced-motion:reduce){.stage .finish,.prism{display:none}}
+.back .prism{
+  --ink-mask:radial-gradient(ellipse 47% 16% at center,#0000 48%,#0003 77%,#000);
+}
+.prism canvas{display:block;width:100%;height:100%}
+.has-film .prism::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 40% 33% at var(--spot) var(--spotY),#fffbdc4b,#bcf4ff16 36%,#debafd05 65%,transparent);
+  opacity:var(--prism-strength,0);
+}
+.turning.has-film .prism::after{opacity:.38}
+/* Low-cost fallback for browsers with canvas reads disabled. */
+.stage:not(.has-film) .prism::before{
+  content:"";position:absolute;inset:0 -12%;
+  opacity:var(--prism-strength,0);
+  transform:translate3d(var(--prism-x,0%),0,0);
+  background:
+    linear-gradient(116deg,transparent 31%,#674ff21c 35%,#368eff5e 39%,#3ff9fb73 42%,#65ffb13b 44%,#fff35b57 46%,#ff855e66 48%,#fb77ce77 50%,#8e77ff89 52%,#63dcff92 54%,#dfffffc9 55.4%,#6dffde8c 56.5%,#b7ff835e 58%,#ffef6f63 59.5%,#ff828850 62%,#a374fc36 65%,transparent 70%),
+    linear-gradient(116deg,transparent 44%,#fffff446 45%,transparent 45.4%,transparent 54.5%,#fffc 55.3%,transparent 55.6%,transparent 62%,#fdf4ff52 62.7%,transparent 63%);
+  --grooves:repeating-linear-gradient(27deg,#000 0 .8px,#0009 1px 1.85px,#000e 2.2px 3.8px);
+  -webkit-mask-image:var(--grooves);mask-image:var(--grooves);
+}
+/* Rotation reaches edge-on around 32% of the easing curve.
+   The highlight exits on the old face and returns from the other edge. */
+@media (prefers-reduced-motion:no-preference){
+  .turning:not(.has-film) .prism::before{--direction:-1;animation:catch-light var(--turn-duration) linear both}
+  .turning.is-back:not(.has-film) .prism::before{--direction:1}
+}
+@keyframes catch-light{
+  0%{opacity:0;transform:translate3d(calc(-93% * var(--direction)),0,0)}
+  12%{opacity:.96}
+  21%{opacity:.77}
+  31%{opacity:0;transform:translate3d(calc(95% * var(--direction)),0,0)}
+  32%{opacity:0;transform:translate3d(calc(-100% * var(--direction)),0,0)}
+  46%{opacity:.84}
+  62%{opacity:.94}
+  80%{opacity:.68}
+  100%{opacity:0;transform:translate3d(calc(93% * var(--direction)),0,0)}
+}
+
+/* Physical scale proof. CSS millimetres describe paper, not device pixels. */
+.sheet-head,.sheet-foot,.cropmarks{display:none}
+html.sheet,.sheet body{background:#fff;color:#28252a;color-scheme:light}
+.sheet body{--paper-width:166mm;width:min(var(--paper-width),92vw);margin:0 auto;min-height:0;padding:clamp(18px,4vh,38px) 0 32px;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+.sheet body:before,.sheet body:after,.sheet .mast,.sheet .controls,.sheet .edge-reflect,.sheet .prism,.sheet .finish{display:none}
+.sheet .sheet-head,.sheet .sheet-foot{display:block}
+.sheet .sheet-actions,.sheet .sheet-brand,.sheet .sheet-title,.sheet .proof-dims{display:flex;align-items:center;justify-content:space-between}
+.sheet .sheet-actions{margin-bottom:10mm;font-size:14px}
+.sheet .sheet-actions a{color:#634d43;text-decoration:none}
+.sheet .sheet-actions button{background:#28242b;color:#fff;border-radius:26px;padding:0 20px}
+.sheet .sheet-actions button svg{height:18px;width:18px}
+.sheet .sheet-brand{border-top:1px solid #28252a;padding:5mm 0 2mm;color:#655955;font-size:13px}
+.sheet .sheet-brand img{display:block;filter:brightness(.13)}
+.sheet .sheet-title{align-items:baseline;gap:10px;flex-wrap:wrap}
+.sheet .sheet-title h1{margin:0;font-size:clamp(20px,4.2vw,28px);font-weight:650;letter-spacing:.015em}
+.sheet .sheet-title h1 span{font-size:.63em;font-weight:400;color:#665448;padding-left:.45em}
+.sheet .sheet-title>span{font:14px Mono,monospace;color:#725038}
+.sheet main{min-height:0;padding:13mm 0;gap:0}
+.sheet .viewer{display:block;position:relative;overflow:visible;background:none;inset:auto}
+.sheet .stage{width:148mm;height:88mm;aspect-ratio:auto;margin:0 auto;container-type:normal;touch-action:auto;pointer-events:none;perspective:none;cursor:auto}
+.sheet .tilt,.sheet .rotator,.sheet .face{transform:none!important;transform-style:flat;transition:none;overflow:visible}
+.sheet .rotator{display:flex;justify-content:space-between;align-items:flex-start}
+.sheet .rotator:before{display:none}
+.sheet .rotator>.face{visibility:visible;display:block;position:relative;flex:none;width:63mm;height:88mm;overflow:hidden;border-radius:3.276mm;box-shadow:none;container-type:inline-size}
+.sheet .rotator .print{transform:none!important;scale:1;translate:none!important;width:100%;height:100%;opacity:1}
+.sheet .cropmarks{display:block;color:#5a5251;width:73mm;height:98mm;position:absolute;top:-5mm}
+.sheet .first{left:-5mm}.sheet .second{right:-5mm}
+.sheet .proof-dims{border-block:1px solid #cfc9c2;padding:5mm 0;margin-bottom:5mm;gap:4mm;flex-wrap:wrap}
+.sheet .proof-dims small{display:block;margin-bottom:2.5mm;font-size:12px;color:#6a584e}
+.sheet .proof-dims b{font:600 16px Inter,sans-serif}
+.sheet .proof-scale{display:block;overflow:visible;width:50mm;height:6.2mm}
+.sheet .sheet-foot p{line-height:1.8;font-size:13px;margin:2mm 0}
+.sheet .sheet-foot p:last-child{color:#6d605c}
+@media screen and (max-width:660px){
+ .sheet .stage{width:63mm;height:198mm}
+ .sheet .rotator{flex-direction:column}
+ .sheet .second{top:auto;bottom:-5mm}
+ .sheet .proof-dims{gap:5mm 7mm}
+ .sheet .sheet-title>span{font-size:12px}
+ .sheet .sheet-actions{margin-bottom:6mm}
+}
+@page{size:A4 portrait;margin:18mm}
+@media print{
+ html.sheet,.sheet body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet body,.sheet body.zoomed{width:166mm;padding:10mm 0;height:auto;overflow:visible}
+ .sheet .sheet-actions{display:none}
+ .sheet .sheet-title h1{font-size:20pt}
+ .sheet main{padding:17mm 0}
+}
+
+/* Index, artwork and type share one active stage. */
+.actions{width:100%;display:grid;justify-items:center;gap:10px;z-index:1}
+.sheet .actions,.zoomed .actions{display:none}
+.picker{display:flex;gap:6px;align-items:center;justify-content:center}
+.picker a{position:relative;display:inline-flex;gap:7px;align-items:center;justify-content:center;text-decoration:none;
+ min-height:40px;padding:0 14px;font:14px Inter,Note,NoteExt,PaluNote,sans-serif;letter-spacing:.035em;
+ color:#cbd2db;transition:color .15s ease;border-radius:20px;-webkit-tap-highlight-color:transparent}
+.picker img{width:21px;height:21px;display:block;opacity:.74}
+.picker a[aria-current]{color:#ffebc6;font-weight:600}
+.picker a[aria-current] img,.picker a:hover img{opacity:1}
+.picker a[aria-current]::after{content:"";position:absolute;bottom:0;left:23%;right:23%;height:2px;background:#efc584;border-radius:3px}
+.picker a:hover{color:white}.picker a:focus-visible{outline:2px solid #f4d3a2}
+@media(max-width:600px),(max-height:790px){.actions{gap:8px}.picker a{min-height:36px;padding:0 12px}}
+@media(max-height:640px) and (min-width:650px){.actions{display:flex;justify-content:center;gap:24px}body{--bar:76px}}
+@media(max-width:350px){.picker a{padding:0 9px}.actions{gap:5px}}
+#headline,#festivalType{font-family:Note,NoteExt,PaluNote,'PingFang SC',sans-serif}
+#move-one .damage-number,#move-two .damage-number{font-family:Inter,sans-serif;letter-spacing:-1.5px}
+.stage:is([data-element="space"],[data-element="wind"],[data-element="none"]) .front {
+ --base:url(#spaceEnamel);--band:url(#spaceBand);--foil:url(#spacePrism);
+ --silver:url(#spaceSilver);--weft:url(#spaceFacetGrain);--shadow:#0c1321;
+ --keyline:#111b35;--rules:#fffdf7;
+}
+[data-element="space"] .front{--ability:#d8e7ff}
+[data-element="wind"] .front{--keyline:#0a221c;--rules:#fdfff5;--ability:#d9f9d8}
+[data-element="wind"] .effect{font-size:34px;letter-spacing:.1px}
+
+/* The underprint stops short of the footer, before any edge decoration.
+   Its CSS equivalent stays available if a transferred canvas is unavailable. */
+.finish.veil{width:100%;height:70%;inset:0 0 auto;display:none;mix-blend-mode:screen;clip-path:none;-webkit-clip-path:none;border-radius:0}
+.stage.has-underprint .veil{display:block}
+.stage.has-underprint .sky,.stage.has-underprint .gilt{display:none}
+.sheet .stage .veil,.stage.matte .veil{display:none}
+@media(prefers-reduced-motion:reduce){.stage.has-underprint .veil{display:none}}
+
+[data-element="none"] .sky{--plate:url(assets/mask-none-sky.webp)}
+[data-element="none"] .gilt{--plate:url(assets/mask-none-gilt.webp)}
+[data-element="none"] .front{--ability:#eff3f1;--keyline:#18242c;--rules:#fffdf7}
+@media(max-width:390px){.picker{gap:1px}.picker a{padding:0 7px;gap:4px;letter-spacing:0;font-size:13px}.picker img{width:18px;height:18px}}
