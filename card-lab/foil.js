@@ -262,8 +262,10 @@ function makeFilm(stage) {
   // Write only compositor properties on the moving elements. No
   // inherited light coordinates or dynamic gradients on the SVG tree.
   const layer=name=>stage.querySelector('.'+name).style;
-  const primary=layer('ray-a'),cross=layer('ray-b'),gold=layer('ray-gold'),rim=layer('ray-rim');
-  const skyLayer=layer('sky'),goldLayer=layer('gilt'),trimLayer=layer('trim');
+  const primary=layer('ray-a'),cross=layer('ray-b'),gold=layer('ray-gold');
+  const rims=[...stage.querySelectorAll('.ray-rim')].map(el=>el.style);
+  const skyLayer=layer('sky'),goldLayer=layer('gilt');
+  const trims=[...stage.querySelectorAll('.trim')].map(el=>el.style);
   const shift=(sx,sy)=>'translate3d('+sx.toFixed(2)+'%,'+sy.toFixed(2)+'%,0)';
   let lastStrength=-1;
   // The background pass and the back share a worker. Do not enqueue
@@ -322,19 +324,19 @@ function makeFilm(stage) {
       }
       if(lastStrength!==a){
         veil.style.opacity=a.toFixed(3);
-        trimLayer.opacity=(.62*a).toFixed(3);
+        for(const trim of trims)trim.opacity=(.62*a).toFixed(3);
         lastStrength=a;
       }
       if(!a){pending=null;return}
       const dx=x*16-y*8,dy=y*14+x*7,out=y*6-x*18,side=y*15-x*6;
       submit([dx,dy,out,side]);
-      rim.transform=shift(dx,side);
+      for(const rim of rims)rim.transform=shift(dx,side);
       return;
     }
     if(lastStrength!==a){
       skyLayer.opacity=(.94*a).toFixed(3);
       goldLayer.opacity=(.9*a).toFixed(3);
-      trimLayer.opacity=(.62*a).toFixed(3);
+      for(const trim of trims)trim.opacity=(.62*a).toFixed(3);
       lastStrength=a;
     }
     if(!a)return;
@@ -342,7 +344,7 @@ function makeFilm(stage) {
     primary.transform=shift(dx,dy);
     cross.transform=shift(out,side);
     gold.transform=shift(out,dy);
-    rim.transform=shift(dx,side);
+    for(const rim of rims)rim.transform=shift(dx,side);
   }
   function render(back,x,y,amount){
     if(!back)return illuminate(x,y,amount);

@@ -12,9 +12,9 @@
 <link rel="preload" href="assets/mask-wind-gilt.webp" as="image" fetchpriority="low">
 <link rel="preload" href="assets/spectrum-a.webp" as="image" fetchpriority="low">
 <link rel="preload" href="assets/spectrum-b.webp" as="image" fetchpriority="low">
-<link rel="stylesheet" href="card.css?v=13">
-<script src="foil.js?v=13" defer></script>
-<script src="card.js?v=13" defer></script>
+<link rel="stylesheet" href="card.css?v=13.1">
+<script src="foil.js?v=13.1" defer></script>
+<script src="card.js?v=13.1" defer></script>
 <script src="perf.js?v=1" defer></script>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -303,10 +303,14 @@
 <use href="#streamGoldLip" transform="translate(1000 1397) rotate(180) scale(1.13 1.035)"/>
 <use href="#streamSilver" transform="translate(1000 1397) rotate(180) scale(1.13 1.035)"/>
 <path d="M0 972L24 946V1345A28 28 0 0 0 52 1373H948A28 28 0 0 0 976 1345V925L1000 954V1345A52 52 0 0 1 948 1397H52A52 52 0 0 1 0 1345Z"/>
+<use href="#rarityMoon" transform="translate(331.152 1264.424) scale(.976)"/>
+</clipPath>
+<clipPath id="foil-edge" clipPathUnits="objectBoundingBox" transform="scale(.001 .000715819613)">
+<use href="#reed"/>
+</clipPath>
+<clipPath id="foil-front" clipPathUnits="objectBoundingBox" transform="scale(.001 .000715819613)">
 <use href="#windFX0"/>
 <use href="#windFX2"/>
-<use href="#reed"/>
-<use href="#rarityMoon" transform="translate(331.152 1264.424) scale(.976)"/>
 </clipPath>
 </defs>
 <g clip-path="url(#cut)"><image href="assets/scene-wind.webp" width="1000" height="1397" preserveAspectRatio="none"/></g>
@@ -428,15 +432,12 @@
 <div class="frame-finish" aria-hidden="true">
  <svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><use href="#bevel"/></svg>
 </div>
-<svg class="print relief" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#cut)">
-<g id="windEdges">
+<div class="depth-plate" data-depth="far" aria-hidden="true"><svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><g id="windEdges">
  <path id="reed" d="M-2 1067C29 1016 1 965 40 886C-18 952 20 1011-2 1029Z M1004 927C995 852 982 819 926 781C977 825 971 876 1004 927Z" fill="url(#gust)" opacity=".85"/>
  <path d="M1002 907Q983 824 926 781Q972 819 1002 886Z M-3 1032C18 1006 1 965 40 886C-9 949 13 993-3 1009Z" fill="url(#gustLight)" opacity=".84"/>
  <path d="M1002 287Q961 269 940 228Q962 255 1002 247Z M-3 663Q30 633 90 654Q46 639 -3 706Z" fill="url(#gust)"/>
  <path d="M1002 255Q976 261 940 228Q964 263 1002 264Z M-3 672Q34 634 90 654Q28 633 -3 664Z" fill="#e4ffdb"/>
-</g>
-<g id="windFX" aria-hidden="true">
+</g></svg><div class="finish trim depth-trim" style="--depth-mask:url(#foil-edge)"><i class="ray-rim"></i></div></div><div class="depth-plate" data-depth="near" aria-hidden="true"><svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><g id="windFX" aria-hidden="true">
 <path d="M-5 545C68 489 111 498 167 528C99 505 36 547 -5 590Z" fill="url(#gust)" opacity=".90" id="windFX0"/>
 <path d="M-5 565C54 522 100 521 143 526C68 535 35 564 -5 593Z" fill="#d7f4d4" opacity=".84" id="windFX1"/>
 <path d="M1005 457C968 509 929 556 854 574C930 576 969 545 1005 514Z" fill="url(#gust)" opacity=".86" id="windFX2"/>
@@ -446,8 +447,12 @@
   <use href="#spark" transform="translate(44 550) scale(0.52)"/>
   <use href="#spark" transform="translate(965 514) scale(0.44)"/>
   <use href="#spark" transform="translate(940 227) scale(0.32)"/>
-  <use href="#spark" transform="translate(915 1250) scale(0.34)"/>
-</g>
+  
+</g></svg><div class="finish trim depth-trim" style="--depth-mask:url(#foil-front)"><i class="ray-rim"></i></div></div>
+<svg class="print relief" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#cut)">
+
+<g class="glints" fill="#fffeeb"><use href="#spark" transform="translate(915 1250) scale(0.34)"/></g>
 <g id="festival" transform="translate(5 -7)" aria-hidden="true">
  <g clip-path="url(#goldCut)">
   <use href="#kinshi" fill="#8fbc9a" opacity=".06"/>

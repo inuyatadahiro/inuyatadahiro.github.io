@@ -282,3 +282,11 @@ html.sheet,.sheet body{background:#fff;color:#28252a;color-scheme:light}
 [data-element="none"] .gilt{--plate:url(assets/mask-none-gilt.webp)}
 [data-element="none"] .front{--ability:#eff3f1;--keyline:#18242c;--rules:#fffdf7}
 @media(max-width:390px){.picker{gap:1px}.picker a{padding:0 7px;gap:4px;letter-spacing:0;font-size:13px}.picker img{width:18px;height:18px}}
+
+/* Parallax relief: only the two detached ornamental plates move, not the die,
+   frame or type. The local diffraction clip is carried by its parent. */
+.depth-plate{position:absolute;inset:0;pointer-events:none;transform-origin:center}
+.tracking .depth-plate{will-change:transform}
+.finish.depth-trim{clip-path:var(--depth-mask);-webkit-clip-path:var(--depth-mask)}
+.sheet .depth-plate{transform:none!important}
+@media(prefers-reduced-motion:reduce){.depth-plate{transform:none!important}}

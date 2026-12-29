@@ -20,6 +20,7 @@ const byId = id => document.getElementById(id);
 const stage=byId('stage'), flip=byId('flip'), foil=byId('foil'), portrait=byId('portrait'), zoom=byId('zoom'), viewer=byId('viewer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const style=stage.style, cutout=stage.querySelector('.portrait');
+const depths=[...stage.querySelectorAll('.depth-plate')].map(el=>({style:el.style, gain:el.dataset.depth==='near'?2.65:1.32}));
 const tilt=stage.querySelector('.tilt').style, reverse=stage.querySelector('.back').style;
 const film=typeof makeFilm==='function' ? makeFilm(stage) : null;
 const turnMS=720;
@@ -41,7 +42,9 @@ function reset(force=false){
     stage.classList.remove('tracking');
     film?.render(false,0,0,0);
     tilt.removeProperty('transform');
-    cutout.style.removeProperty('transform');bounds=null;
+    cutout.style.removeProperty('transform');
+    for(const {style} of depths)style.removeProperty('transform');
+    bounds=null;
     frameProps.forEach(k=>reverse.removeProperty(k))
   }
   else wake();
@@ -70,6 +73,11 @@ function paint(now){
     reverse.setProperty('--prism-strength',Math.min(.83,1.23*strength).toFixed(3));
   }else{
     cutout.style.transform='translate3d('+(x*.7).toFixed(3)+'%,'+(y*.358).toFixed(3)+'%,0)';
+    // Match the existing smoothed pose. Near relief moves farther than the
+    // paper cutout; each local foil mask moves with the same plane.
+    for(const {style,gain} of depths){
+      style.transform='translate3d('+(x*gain).toFixed(3)+'%,'+(y*gain*.67).toFixed(3)+'%,0)';
+    }
   }
   film?.render(rear,x,y,Math.min(1,strength*(rear?1.52:2.2)));
   if(Math.abs(tx-x)+Math.abs(ty-y)>.001)wake();

@@ -12,9 +12,9 @@
 <link rel="preload" href="assets/mask-space-gilt.webp" as="image" fetchpriority="low">
 <link rel="preload" href="assets/spectrum-a.webp" as="image" fetchpriority="low">
 <link rel="preload" href="assets/spectrum-b.webp" as="image" fetchpriority="low">
-<link rel="stylesheet" href="card.css?v=13">
-<script src="foil.js?v=13" defer></script>
-<script src="card.js?v=13" defer></script>
+<link rel="stylesheet" href="card.css?v=13.1">
+<script src="foil.js?v=13.1" defer></script>
+<script src="card.js?v=13.1" defer></script>
 <script src="perf.js?v=1" defer></script>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -309,10 +309,14 @@
 <use href="#streamGoldLip" transform="translate(1000 1397) rotate(180) scale(1.13 1.035)"/>
 <use href="#streamSilver" transform="translate(1000 1397) rotate(180) scale(1.13 1.035)"/>
 <path d="M0 972L24 946V1345A28 28 0 0 0 52 1373H948A28 28 0 0 0 976 1345V925L1000 954V1345A52 52 0 0 1 948 1397H52A52 52 0 0 1 0 1345Z"/>
+<use href="#rarityMoon" transform="translate(331.152 1264.424) scale(.976)"/>
+</clipPath>
+<clipPath id="foil-edge" clipPathUnits="objectBoundingBox" transform="scale(.001 .000715819613)">
+<use href="#facetEdge"/>
+</clipPath>
+<clipPath id="foil-front" clipPathUnits="objectBoundingBox" transform="scale(.001 .000715819613)">
 <use href="#spaceFX0"/>
 <use href="#spaceFX2"/>
-<use href="#facetEdge"/>
-<use href="#rarityMoon" transform="translate(331.152 1264.424) scale(.976)"/>
 </clipPath>
 </defs>
 <g clip-path="url(#cut)"><image href="assets/scene-space.webp" width="1000" height="1397" preserveAspectRatio="none"/></g>
@@ -435,15 +439,12 @@
 <div class="frame-finish" aria-hidden="true">
  <svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><use href="#bevel"/></svg>
 </div>
-<svg class="print relief" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#cut)">
-<g id="facetEdges">
+<div class="depth-plate" data-depth="far" aria-hidden="true"><svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><g id="facetEdges">
  <path id="facetEdge" d="M-4 1003L37 911 12 1094 -4 1135Z M952 791L1004 866 1004 942Z" fill="url(#spaceCrystal)" opacity=".48"/>
  <path d="M-3 1000L37 911 0 1048Z M1001 856L952 791 1001 929Z" fill="url(#spacePrism)" opacity=".65"/>
  <path d="M1006 306L937 258 1006 240Z M6 705L54 731 0 782Z" fill="url(#spacePrism)" opacity=".82"/>
  <path d="M1006 306L937 258 1006 268Z M6 705L54 731 4 721Z" fill="#494378" opacity=".7"/>
-</g>
-<g id="spaceFX" aria-hidden="true">
+</g></svg><div class="finish trim depth-trim" style="--depth-mask:url(#foil-edge)"><i class="ray-rim"></i></div></div><div class="depth-plate" data-depth="near" aria-hidden="true"><svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none"><g id="spaceFX" aria-hidden="true">
  <path d="M-8 625L44 545 93 601 42 675Z" fill="url(#spaceCrystal)" opacity=".83" id="spaceFX0"/>
  <path d="M-8 625L44 545 42 675Z" fill="#dae3ff" opacity=".6" id="spaceFX1"/>
  <path d="M1003 542L935 621 1003 695Z" fill="url(#spaceCrystal)" opacity=".74" id="spaceFX2"/>
@@ -453,8 +454,12 @@
   <use href="#spark" transform="translate(44 573) scale(0.63)"/>
   <use href="#spark" transform="translate(971 583) scale(0.43)"/>
   <use href="#spark" transform="translate(939 256) scale(0.3)"/>
-  <use href="#spark" transform="translate(915 1250) scale(0.34)"/>
-</g>
+  
+</g></svg><div class="finish trim depth-trim" style="--depth-mask:url(#foil-front)"><i class="ray-rim"></i></div></div>
+<svg class="print relief" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#cut)">
+
+<g class="glints" fill="#fffeeb"><use href="#spark" transform="translate(915 1250) scale(0.34)"/></g>
 <g id="festival" transform="translate(5 -7)" aria-hidden="true">
  <g clip-path="url(#goldCut)">
   <use href="#kinshi" fill="#7d90bc" opacity=".06"/>
