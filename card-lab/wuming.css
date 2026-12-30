@@ -1,0 +1,46 @@
+@font-face{font-family:Midnight;src:url(assets/wuming/Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Midnight;src:url(assets/wuming/Bold.woff) format('woff');font-weight:700;font-display:swap}
+.wuming{font-family:Inter,Midnight,'PingFang SC',sans-serif;background:radial-gradient(ellipse 70% 75% at 24% 22%,#282d49 0,transparent 78%),radial-gradient(ellipse at 84% 59%,#311724,transparent 59%),#0a0d19}
+.wuming .mast strong{font-family:Midnight,sans-serif}
+.wuming .controls{background:#121221e0}
+.wuming .stage{perspective:1520px}
+.wuming .tilt{transform:translateZ(0)}
+.wuming .rotator{transform-style:flat}
+.wuming .landscape,.painting,.refraction,.refraction canvas,.portable-foil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wuming .landscape{background:#141a30}
+.wuming .front{--keyline:#100d1c}
+.wuming .refraction{overflow:hidden}
+.wuming .portable-foil{background:url(assets/wuming/etched-rest.webp) center/100% 100% no-repeat}
+.wuming .is-lit .portable-foil{display:none}
+.wuming .matte :is(.refraction,.moonfire,.sparks),.sheet .wuming :is(.refraction,.moonfire,.sparks){display:none}
+html:not(.sheet) .wuming .art-only :is(.scene,.accents,.furniture,.sparks){visibility:hidden}
+.wuming .silhouette,.wuming .copy,.wuming .rule-name,.wuming #imprint text:not(.note text,[fill="#221a2b"]){paint-order:stroke fill;stroke:#0d0b1a;stroke-linejoin:round}
+.wuming .silhouette{fill:#fffaf4;stroke-width:6px}
+.wuming #headline .display{fill:#fff9ed;font-size:63px}
+.wuming .sky-name{font:700 34px Midnight,sans-serif;letter-spacing:0}
+.wuming #rules,.wuming .note,.wuming .affinity{font-family:Inter,Midnight,'PingFang SC',sans-serif}
+.wuming .heavy,.wuming .display{font-family:Midnight,'PingFang SC',sans-serif;font-weight:700}
+.wuming .rule-name{stroke-width:5.3px}
+.wuming .copy{font-size:32px;stroke-width:4.2px;fill:#fffbf6;letter-spacing:.08px}
+.wuming .cool{fill:#c2e4ff}
+.wuming .warm{fill:#ffad85}
+.wuming .affinity{font-size:31px}
+.wuming .note{font:400 23.8px Midnight,sans-serif;stroke-width:.55px;paint-order:stroke fill}
+.wuming #imprint text:not(.note text,[fill="#221a2b"]){stroke-width:3px}
+.wuming #imprint text[fill="#221a2b"]{stroke:#221a2b;stroke-width:.65px}
+.wuming #imprint use[href="#inupaw"],.wuming #imprint image{filter:drop-shadow(0 1px 1px #12102a)}
+.wuming .petals{transform-box:view-box}
+.wuming .moonfire,.wuming .sparks{pointer-events:none}
+.sheet .wuming{background:white}
+/* A single rigid plane keeps a constant projection and rounded outer cut. */
+html:not(.sheet) .wuming .stage{perspective:none}
+html:not(.sheet) .stage :is(.tilt,.rotator,.face,.die-cut){transform-style:flat}
+html:not(.sheet) .stage .tilt{will-change:transform;transform:perspective(1150px) rotateX(0deg) rotateY(0deg);transform-origin:center;isolation:isolate}
+html:not(.sheet) .stage .rotator{transform:none;transition:none;transform-origin:center}
+html:not(.sheet) .stage .face{transform:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+html:not(.sheet) .stage .face[aria-hidden=true]{display:none}
+html:not(.sheet) .stage .die-cut{-webkit-mask-image:none;mask-image:none;-webkit-clip-path:none;clip-path:none;border-radius:5.2% / 3.7223%;overflow:hidden}
+.chrome-glint{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask:url(assets/wuming/chrome.svg) center/100% 100% no-repeat;-webkit-mask:url(assets/wuming/chrome.svg) center/100% 100% no-repeat}
+.chrome-glint i{display:block;position:absolute;inset:-35% -55%;background:linear-gradient(123deg,transparent 20%,#dd608000 27%,#ec7298bf 29.8%,#ffe4b5e9 30.7%,#bb9df4bd 31.9%,transparent 33.8%,transparent 52%,#75a7e969 55%,#b0f1fee9 56.6%,#fff6d5f5 57.4%,#f3b2cdac 58.2%,transparent 60%,transparent 73%,#a3d0ecaf 75%,#ffbcb4b7 76.3%,transparent 78%);transform:translate3d(var(--chrome-x,0%),var(--chrome-y,0%),0);opacity:var(--chrome-alpha,.14)}
+.wuming .matte .chrome-glint,.wuming .art-only .chrome-glint,.sheet .chrome-glint{display:none}
+html:not(.sheet) .wuming .art-only :is(.refraction,.moonfire){visibility:hidden}
