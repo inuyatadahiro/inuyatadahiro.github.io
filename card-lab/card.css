@@ -370,3 +370,21 @@ html:not(.sheet) .stage.touch-safe .tilt{
 .picker a{font-family:Inter,Note,NoteExt,PaluNote,Picker,sans-serif}
 .picker a[href="wuming.html"][aria-current]::after{background:linear-gradient(110deg,#a6dfff,#fff3cb,#f85355)}
 @media(max-width:520px){.picker{max-width:98vw;gap:0;flex-wrap:wrap;justify-content:center}.picker a{font-size:clamp(11px,3.15vw,14px);padding-inline:.9vw;gap:.6vw}.picker img{width:4.2vw;height:4.2vw}}
+
+/* The two effect prints sit alongside the original five plates. */
+@font-face{font-family:Season;src:url(assets/crown/tabs.woff) format('woff');font-display:swap}
+.picker a{font-family:Inter,Season,Note,NoteExt,PaluNote,Picker,sans-serif;padding-inline:9px}
+.picker a[href="crown.html"][aria-current]::after{background:linear-gradient(110deg,#f19e2d,#fff4b9,#eea428)}
+.picker a[href="crown-prism.html"][aria-current]::after{background:linear-gradient(110deg,#ffd58f,#8afdfd,#eda1ff)}
+@media(max-width:680px),(max-height:640px) and (max-width:1000px){
+ .picker{display:grid;grid-template-columns:repeat(8,1fr);gap:0;width:min(98vw,480px)}
+ .picker a{padding:0 0 4px;min-height:48px;gap:2px;flex-direction:column;font-size:clamp(11px,3.1vw,14px);letter-spacing:0}
+ .picker a img,.picker .variant img{width:21px;height:21px}
+ .picker .variant img{width:23px}
+}
+@media(max-height:560px) and (min-width:550px) and (orientation:landscape){
+ .picker{width:min(55vw,425px)}
+}
+@media(min-height:561px) and (max-height:640px) and (min-width:650px) and (max-width:1000px){
+ .picker{width:min(47vw,420px)}.actions{gap:6px}
+}

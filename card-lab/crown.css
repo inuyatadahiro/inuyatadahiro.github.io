@@ -1,0 +1,72 @@
+@font-face{font-family:CrownSC;src:url(assets/crown/regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:CrownSC;src:url(assets/crown/bold.woff) format('woff');font-weight:700;font-display:swap}
+.crown{font-family:Inter,CrownSC,Note,NoteExt,'PingFang SC',sans-serif;background:radial-gradient(ellipse at 55% 34%,#544031 0%,transparent 63%),radial-gradient(ellipse at 36% 64%,#33202a 0,transparent 64%),#13121b}
+.crown .mast strong{font-family:CrownSC,'PingFang SC',sans-serif}
+.crown .controls{background:#16141de6}
+.crown.pine{background:radial-gradient(ellipse at 39% 37%,#253954 0%,transparent 62%),radial-gradient(ellipse at 68% 62%,#291f40 0%,transparent 68%),#090e19}
+.crown .front{
+ --glaze:#ffde97;--violet:#ffb979;--mulberry:#d48535;--ink:#32171b;
+ --enamel:#702323;--enameled:#bf502e;--crimson:#46101e;
+ background:#795529;color:var(--ink);
+}
+.pine .front{
+ --glaze:#347880;--violet:#423b70;--mulberry:#773358;--ink:#100f22;
+ --enamel:#1d1938;--enameled:#403762;--crimson:#0e1024;background:#122b46;
+}
+.foilType{font-family:CrownSC,'PingFang SC',sans-serif}
+.foilType,.colophon{paint-order:stroke fill;stroke-linejoin:round}
+.foilType .nameplate,.foilType .ability,.foilType .price{
+ fill:#291921;stroke:#fff9e1;stroke-width:6.5;text-shadow:0 3px 4px #33151ac9;
+}
+.foilType .price{stroke-width:5.7}
+.foilType .ability{font-weight:700;font-size:48px;letter-spacing:1.6px}
+.pine .foilType :is(.nameplate,.ability){fill:url(#lettergold);stroke:#130f23;stroke-width:7.2;text-shadow:0 2px 5px #000c}
+.pine .foilType .price{fill:#fffaec;stroke:#120e20}
+.any-cost{filter:drop-shadow(0 1px 2px #150c1e)}
+.rules-copy,.inscription,.colophon{stroke:var(--ink);fill:#fffdf6;text-shadow:0 1.5px 1.55px #160d1fb5}
+.foilType .effect-ink{font-size:37.2px;letter-spacing:.19px;stroke-width:5.2}
+.foilType .inscription{stroke-width:4.55;fill:#fff5d6}
+.colophon{stroke-width:3.7;fill:#fff8e9}
+.pressmark{filter:drop-shadow(0 1px 2.1px #160d1f) drop-shadow(0 0 1px #130719)}
+.vista{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vista>*{position:absolute;display:block;max-width:none}
+.vista img{width:139.63636%;left:-15.90909%}
+.vista .meadow{bottom:0;height:40.031898%}
+.vista .painting{top:0;height:66.666667%;-webkit-mask-image:linear-gradient(black 95.7%,transparent);mask-image:linear-gradient(black 95.7%,transparent)}
+.vista .sunprint{top:0;height:100%;width:107.272727%;left:-1.363636%}
+.crown .matte :is(.sunprint,.sparklets,.strike,.lens-art){display:none}
+.strike{position:absolute;inset:0;overflow:hidden;mask:url(assets/crown/die.svg?v=25) center/100% 100% no-repeat;-webkit-mask:url(assets/crown/die.svg?v=25) center/100% 100% no-repeat}
+.strike i{display:block;position:absolute;inset:-30% -55%;opacity:.38;transform:translateX(-5%);
+ background:linear-gradient(119deg,transparent 11%,#ffe79264 14.1%,#fffde0eb 15.4%,#ffe36852 17.5%,transparent 21% 27%,#fff6c88e 29%,transparent 31% 39%,#ffdb5366 42%,#ffe980c0 44%,#fffff4fd 46.15%,#ffe798cc 47.9%,#fffde789 48.3%,transparent 53% 64%,#ffdc5473 67%,#fffef2f6 68.6%,#ffe07267 70%,transparent 74% 84%,#ffe2959c 86.5%,#ffffecfb 87%,transparent 91%)}
+/* Three polished details have separate angles of reflection. These small
+   layers are independent of the printed text and the larger foil pass. */
+.reflectors{position:absolute;inset:0;pointer-events:none}
+.reflectors i{position:absolute;display:block;width:7.9%;aspect-ratio:1;top:44%;left:21%;transform:translate(-50%,-50%);opacity:.77;
+ background:radial-gradient(ellipse 48% 48%,#fffff9 0 5%,#ffefa1c4 9%,#ffdf8530 42%,transparent 100%)}
+.reflectors i:before,.reflectors i:after{content:"";position:absolute;inset:1% 17%;background:#fffdef;clip-path:polygon(50% 0,54% 34%,61% 43%,73% 47%,100% 50%,72% 53%,61% 57%,54% 66%,50% 100%,46% 66%,39% 57%,27% 53%,0 50%,27% 47%,39% 43%,46% 34%)}
+.reflectors i:after{transform:rotate(45deg) scale(.43);opacity:.8}
+.reflectors .palm-light{left:51.2%;top:39.1%;width:6.3%;opacity:.68}
+.reflectors .tree-light{left:92.5%;top:17.04%;width:6.7%;opacity:.52}
+.pine .reflectors .tree-light{left:59.7%;top:24.77%;width:4.3%;opacity:.35}
+.pine .reflectors .moon-light{left:10.36364%;top:15.42969%;width:5.4%;transform:translate(-1.8%,-8.5%);opacity:.78}
+.pine .reflectors .fur-light{left:76.91%;top:26.37%;width:5%;opacity:0}
+.pine .reflectors .dog-light{left:37.09%;top:49.22%;width:5.4%;opacity:0}
+.stage.tracking .reflectors i{will-change:transform,opacity}
+.stage:is(.matte,.art-only) .reflectors,.sheet .reflectors{display:none}
+html:not(.sheet) .crown .stage{perspective:none}
+html:not(.sheet) .crown .stage :is(.tilt,.rotator,.face,.die-cut){transform-style:flat}
+html:not(.sheet) .crown .stage .tilt{will-change:transform;transform:perspective(1150px) rotateX(0deg) rotateY(0deg);transform-origin:center;isolation:isolate}
+html:not(.sheet) .crown .stage .rotator{transform:none;transition:none;transform-origin:center}
+html:not(.sheet) .crown .stage .face{transform:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+html:not(.sheet) .crown .stage .face[aria-hidden=true]{display:none}
+html:not(.sheet) .crown .stage .die-cut{-webkit-mask-image:none;mask-image:none;-webkit-clip-path:none;clip-path:none;border-radius:5.2% / 3.7223%;overflow:hidden}
+html:not(.sheet) .crown .stage.art-only{width:min(95vw, calc((100svh - var(--head) - var(--bar) - 48px) * 1.5),1210px);aspect-ratio:3/2}
+html:not(.sheet) .crown.zoomed .stage.art-only{width:max(145vw,900px)}
+html:not(.sheet) .crown .art-only :is(.sunprint,.crownplate,.strike,.meadow){visibility:hidden}
+html:not(.sheet) .crown .art-only .vista,html:not(.sheet) .crown .art-only .painting{inset:0;width:100%;height:100%;-webkit-mask:none;mask:none}
+html:not(.sheet) .crown .art-only :is(.face,.die-cut){border-radius:2% / 3%}
+@media screen and (min-width:550px) and (max-height:560px) and (orientation:landscape){
+ html:not(.sheet) .crown:not(.zoomed) .stage.art-only{width:min(40vw,calc((100svh - var(--head) - 30px)*1.5))}
+}
+.sheet .crown{background:white}
+.sheet .crown :is(.sunprint,.strike){display:none}

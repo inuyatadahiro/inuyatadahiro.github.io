@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1397" preserveAspectRatio="none">
+ <defs>
+  <mask id="metal" x="0" y="0" width="1000" height="1397" maskUnits="userSpaceOnUse" mask-type="luminance">
+   <rect width="1000" height="1397" fill="#fff"/>
+   <path fill="#000" d="M18 124L28 49Q35 18 68 18H191L157 106Q149 123 123 123Z"/>
+  </mask>
+ </defs>
+ <g mask="url(#metal)">
+ <path d="M-4 228C24 65 119 9 326 -5H191C78 10 23 48-4 124Z
+ M-5 149Q38 25 183-3H79Q6 8-5 91Z
+ M124 117C249 86 366 130 529 76C419 130 213 94 124 117Z
+ M1005 953C968 1147 1010 1311 694 1401C950 1345 987 1247 1005 1133Z
+ M1002 1147C974 1335 819 1323 756 1402H826C883 1351 973 1352 1002 1256Z
+ M1005 1273Q973 1366 827 1403H907C959 1388 990 1360 1005 1323Z
+ M-8 906C60 951 15 1050 39 1118C-3 1047 29 987-8 971Z" fill="white"/>
+ <path d="M1009 1115C980 1309 835 1330 719 1406H1016Z" fill="#fff" opacity=".69"/>
+ </g>
+</svg>
