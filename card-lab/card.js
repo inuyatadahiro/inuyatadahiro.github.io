@@ -19,8 +19,8 @@ function interactiveCard(){
 const byId = id => document.getElementById(id);
 const stage=byId('stage'), flip=byId('flip'), foil=byId('foil'), portrait=byId('portrait'), zoom=byId('zoom'), viewer=byId('viewer');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-// Touch devices use a genuinely flat composition, not nested GPU 3D
-// contexts. The same deterministic path can be exercised on desktop.
+// One rigid outer plane, flattened print layers on touch.
+const fullArt=stage.dataset.rarity==="prismatic";
 const touchSafe=matchMedia('(any-pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   new URLSearchParams(location.search).get('stable')==='1';
 if(touchSafe)stage.classList.add('touch-safe');
@@ -37,9 +37,9 @@ style.setProperty('--turn-duration',turnMS+'ms');
 let flipRaf=0,when=0;
 let x=0,y=0,tx=0,ty=0,raf=0,light=true,rear=false,large=false,turning=false,hover=false;
 let turnTimer, prev=0, releasedAt=0, releaseX=0, releaseY=0, flipTarget=null;
-if(touchSafe){
+if(touchSafe&&!fullArt){
  const raster=[...stage.querySelectorAll('.touch-portrait,.touch-relief')];
- Promise.all(raster.map(img=>img.decode())).then(()=>{cachedInkReady=true;if(!hover&&!turning)stage.classList.add('touch-raster')}).catch(()=>{});
+ Promise.all(raster.map(img=>img.decode())).then(()=>{cachedInkReady=true;if(!hover&&!turning&&!raf)stage.classList.add('touch-raster')}).catch(()=>{});
 }
 const frameProps=['--spot','--spotY','--prism-x','--prism-strength'];
 let bounds;
@@ -79,18 +79,13 @@ function paint(now){
   prev=now;
   const local=rear?-x:x;
   const strength=Math.min(1,Math.hypot(x,y));
-  if(touchSafe){
-    // Approximate the near-frontal projection with a single affine matrix.
-    // No perspective/backface layers, no Z-depth compositing during a touch.
-    const sx=1-.025*Math.abs(x),sy=1-.018*Math.abs(y);
-    tilt.transform='matrix('+[sx,-x*.028,-y*.035,sy,0,0].map(n=>n.toFixed(4)).join(',')+')';
-  }else tilt.transform='rotateX('+(-y*8.25).toFixed(3)+'deg) rotateY('+(x*10.3).toFixed(3)+'deg)';
-  if(rear){
+  tilt.transform=(touchSafe?'perspective(1150px) ':'')+'rotateX('+(-y*8.25).toFixed(3)+'deg) rotateY('+(x*10.3).toFixed(3)+'deg)';
+  if(rear && light){
     reverse.setProperty('--spot',50+local*50+'%');
     reverse.setProperty('--spotY',50+y*50+'%');
     reverse.setProperty('--prism-x',(x*54+y*32).toFixed(2)+'%');
     reverse.setProperty('--prism-strength',Math.min(.83,1.23*strength).toFixed(3));
-  }else{
+  }else if(!rear&&!fullArt){
     for(const img of portraits)img.style.transform=(touchSafe?'translate(':'translate3d(')+(x*.7).toFixed(3)+'%,'+(y*.358).toFixed(3)+'%'+(touchSafe?')':',0)');
     // Match the existing smoothed pose. Near relief moves farther than the
     // paper cutout; each local foil mask moves with the same plane.
@@ -98,14 +93,14 @@ function paint(now){
       style.transform=(touchSafe?'translate(':'translate3d(')+(x*gain).toFixed(3)+'%,'+(y*gain*.67).toFixed(3)+'%'+(touchSafe?')':',0)');
     }
   }
-  film?.render(rear,x,y,Math.min(1,strength*(rear?1.52:2.2)));
+  if(light)film?.render(rear,x,y,Math.min(1,strength*(rear?1.52:2.2)));
   if(Math.abs(tx-x)+Math.abs(ty-y)>.001)wake();
   else{prev=0;if(!hover)reset(true)}
 }
 const visible=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)reset(true)});
 visible.observe(stage);
 function point(e){
- if(!light || turning || large || !e.isPrimary || reduced.matches || (e.pointerType==='touch' && !e.buttons))return;
+ if(turning || large || !e.isPrimary || reduced.matches || (e.pointerType==='touch' && !e.buttons))return;
  if(e.type==='pointerdown'&&e.pointerType!=='mouse')stage.setPointerCapture(e.pointerId);
  const b=bounds||(bounds=stage.getBoundingClientRect());
  const clamp=n=>Math.max(-1,Math.min(1,n));
@@ -119,10 +114,10 @@ function point(e){
 }
 stage.addEventListener('pointerdown',point,{passive:true});
 stage.addEventListener('pointermove',point,{passive:true});
-stage.addEventListener('pointerleave',()=>reset());
+stage.addEventListener('pointerleave',e=>{if(hover&&!stage.hasPointerCapture(e.pointerId))reset()});
 stage.addEventListener('pointercancel',()=>reset());
 stage.addEventListener('lostpointercapture',()=>{if(hover)reset()});
-stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')reset()});
+stage.addEventListener('pointerup',e=>{if(e.isPrimary&&e.pointerType!=='mouse')reset()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reset(true);if(turning)settle()}});
 reduced.addEventListener('change',()=>{reset(true);if(turning)settle()});
 window.addEventListener('blur',()=>{reset(true);if(turning)settle()});
@@ -158,8 +153,8 @@ function flatTurn(now){
  const ease=t*t*(3-2*t);
  // The printed side swaps only at the narrowest point; never stack faces.
  if(t>=.5 && rear!==flipTarget)activateFace(flipTarget);
- const edge=Math.max(.045,Math.abs(Math.cos(Math.PI*ease)));
- rotator.style.transform='scaleX('+edge.toFixed(4)+')';
+ const angle=(t<.5?ease:ease-1)*(flipTarget?179:-179);
+ rotator.style.transform='perspective(1150px) rotateY('+angle.toFixed(3)+'deg)';
  if(light)film?.render(rear,(t-.5)*1.7,.22,Math.sin(Math.PI*t)*.68);
  if(t<1)flipRaf=requestAnimationFrame(flatTurn);else settle();
 }
@@ -194,6 +189,12 @@ function showFace(back, animate=true){
 if(location.hash==='#back')showFace(true,false);
 flip.onclick=()=>{if(!turning)showFace(!rear)};
 portrait.onclick=()=>{
+ if(fullArt){
+   const clean=stage.classList.toggle('art-only');
+   portrait.setAttribute('aria-pressed',clean);
+   portrait.querySelector('span').textContent=clean?'恢复卡面':'欣赏插画';
+   return;
+ }
  const hidden=stage.classList.toggle('without');
  portrait.setAttribute('aria-pressed',hidden);
  portrait.querySelector('span').textContent=hidden?'显示立绘':'隐藏立绘';

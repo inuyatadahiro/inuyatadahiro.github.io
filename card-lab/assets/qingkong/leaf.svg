@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+  <linearGradient id="ink" x1=".08" y1=".49" x2=".9" y2=".93">
+    <stop stop-color="#ffe084"/><stop offset=".19" stop-color="#ff923c"/><stop offset=".48" stop-color="#ef4219"/><stop offset=".79" stop-color="#b80c21"/><stop offset="1" stop-color="#77172e"/>
+  </linearGradient>
+  <linearGradient id="veins" x1=".38" y1=".19" x2=".76" y2=".91">
+    <stop stop-color="#ffdf84"/><stop offset=".36" stop-color="#ff7622"/><stop offset=".61" stop-color="#c82d12"/><stop offset="1" stop-color="#e55116"/>
+  </linearGradient>
+  <linearGradient id="lip" x1=".24" y1=".1" x2=".8" y2=".93">
+    <stop stop-color="#fff5b5"/><stop offset=".34" stop-color="#ffe195"/><stop offset=".55" stop-color="#fa7739"/>
+    <stop offset=".79" stop-color="#a11d1d"/><stop offset="1" stop-color="#6d1320"/>
+  </linearGradient>
+  <radialGradient id="glow" cx=".3" cy=".42" r=".5"><stop stop-color="#ffcc49"/><stop offset="1" stop-color="#fa7e16" stop-opacity="0"/></radialGradient>
+  <path id="shape" d="M100 129Q83 149 51 157L55 153 42 155 44 152 24 153Q38 148 48 139L47 143 58 133 58 136 74 126Q62 128 52 125L54 124 39 121 43 120 28 116 31 115 18 109 21 109Q11 102 1 99L18 98 15 96 33 96 31 94 47 96 46 94 59 97 59 95Q69 97 79 104L68 92 70 93 59 82 62 83 50 71 54 72 43 59 47 61 38 48 42 50 33 38 36 39 25 18 44 33 43 29 52 41 51 37 63 49 63 45 72 60 72 56 81 71 82 66 91 85 88 65 90 67 88 52 91 56 91 38 93 42 95 25 96 28 102 1Q104 18 110 31L107 30 114 49 111 47 115 63 113 60 113 78 111 76 109 94Q113 82 123 72L122 77 135 60 134 64 146 51 145 56 157 45 157 48Q173 38 181 27L173 44 176 42 166 56 170 54 159 68 163 66 150 81 153 80 143 89 145 89 123 108Q131 104 146 102L143 104Q153 101 164 102L162 104 175 104 173 106 197 105Q186 110 177 118L178 115 165 123 166 121 153 127 155 124Q136 131 117 127L130 134 128 134 142 144 138 143 155 159Q145 155 132 153L135 155Q115 148 100 129Z"/>
+</defs>
+<path d="M101 120Q98 164 116 197" stroke="#ca4522" stroke-width="3" fill="none"/>
+<path d="M99 120Q97 166 115 196" stroke="#ffbe51" stroke-width="1.5" fill="none"/>
+<use href="#shape" fill="url(#ink)" stroke="url(#lip)" stroke-width="1.5" stroke-linejoin="round"/>
+<use href="#shape" fill="url(#glow)" opacity=".54"/>
+<path d="M100 122Q108 64 102 9Q85 91 100 122M100 122Q128 76 175 35Q122 78 100 122M99 122Q52 98 6 100Q61 114 99 122M99 123Q54 142 30 151Q72 150 99 123" fill="#ffcb4a" opacity=".34"/>
+<path d="M97 119Q78 72 31 25Q64 77 97 119M104 122Q150 114 192 107Q134 97 104 122M104 125L150 155Q130 134 104 125" fill="#96171b" opacity=".2"/>
+<path d="M100 129Q104 72 102 9M100 124Q143 113 191 107M100 123Q73 79 29 23M100 123Q123 84 178 31M100 123Q55 107 4 100M100 123Q60 146 28 152M102 125Q131 138 152 157" stroke="url(#veins)" stroke-width="2.1" fill="none"/>
+<path d="M102 84L93 66M103 69L111 53M71 82L66 59M52 109L37 99M132 80L142 60M150 114L164 106" stroke="#ffd06b" stroke-width="1.2" fill="none" opacity=".63"/>
+</svg>

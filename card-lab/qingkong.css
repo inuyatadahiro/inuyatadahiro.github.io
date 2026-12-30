@@ -1,0 +1,67 @@
+@font-face{font-family:Autumn;src:url(assets/qingkong/note.woff) format('woff');font-display:swap}
+.qingkong{font-family:Inter,Note,NoteExt,Autumn,'PingFang SC','Microsoft YaHei',sans-serif;background:radial-gradient(ellipse at 31% 25%,#283b5b 0,transparent 54%),radial-gradient(ellipse at 68% 71%,#332131 0,transparent 57%),#0c1421}
+.qingkong .front{--rules:#fffefa;--keyline:#1b1121;--weight:5.8px;--ability:#ffebc1}
+.qingkong .stage{perspective:1520px}
+.qingkong .tilt{transform:translateZ(0)}
+.qingkong .rotator{transform-style:flat}
+.qingkong .stage:is(.is-back,.turning) .rotator{transform-style:preserve-3d}
+.qingkong .landscape,.refraction,.refraction canvas,.portable-foil,.fall,.rail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* One registered, undistorted crop. The railing, light and sleeve continue
+   through the imprint. Keep the art and its optical coordinates locked. */
+.qingkong .landscape,.qingkong .refraction,.qingkong .lit-figure{width:118%;height:118%;position:absolute;left:-8%;top:-6.5%;pointer-events:none}
+.relief,.character-light{display:block;position:absolute;left:0;top:8.18%;width:100%;height:auto;overflow:visible}
+.sky-optics{position:absolute;left:0;top:8.18%;width:48.888889%;height:auto;pointer-events:none}
+.matte .sky-optics,.sheet .sky-optics{display:none}
+.under-frame,.moving-rim{transform-box:view-box}
+.art-only .under-frame,.art-only .over-frame,.matte .light-print,.sheet .light-print,.sheet .lit-figure,.matte .lit-figure{display:none}
+.fur-light,.leaf-light,.edge-light,.collar-light,.brocade,.sword-light{opacity:0}
+.sheet .art-only .under-frame,.sheet .art-only .over-frame{display:inline}
+.qingkong #imprint{isolation:isolate}
+/* The illustration viewer uncrops the full width of the signed-off art. */
+html:not(.sheet) .qingkong .art-only :is(.landscape,.lit-figure,.refraction){width:100%;height:100%;left:0;top:0}
+.landscape{background:#bccfee}
+.landscape img{display:block;width:100%;height:100%;position:absolute;left:0;top:0}
+.landscape .original-art{filter:url(#detail);top:8.18%;height:auto;mask-image:linear-gradient(transparent,#000 3.35%,#000 96%,transparent 99.95%);-webkit-mask-image:linear-gradient(transparent,#000 3.35%,#000 96%,transparent 99.95%)}
+.qingkong .sky-name,.note{font-family:Autumn,'PingFang SC',sans-serif}
+.sky-name{stroke:#26213a;stroke-width:1.06px}
+.silhouette{stroke-linejoin:round;stroke-width:7px;paint-order:stroke fill;fill:#181321;stroke:#fff}
+.qingkong #rules .effect{stroke-width:3.2px;font-size:34.5px}
+.qingkong .damage-kind{stroke-width:3.8px;fill:#fff9ef}
+.qingkong #move .effect{font-size:33px}
+.qingkong .affinity{font-size:31px}
+.qingkong .affinity .multiplier{font-size:34px}
+.qingkong .matte :is(.refraction,.rail,.flash){display:none}
+.refraction{overflow:hidden}
+.portable-foil{background:url(assets/qingkong/etched-rest.webp?v=6) center/100% 100% no-repeat}
+.is-lit .portable-foil{display:none}
+.fall img{display:block;position:absolute;height:auto;transform-origin:50% 62%}
+.fall .near{right:-5.7%;width:17.5%;bottom:-1.15%;transform:rotate(-35deg)}
+.fall .far{left:-4.9%;width:10.8%;top:69.15%;transform:rotate(36deg) scaleX(-.85)}
+.fall .top-leaf{left:38%;width:6.4%;top:6.55%;transform:rotate(61deg) scaleY(.83)}
+.rail{overflow:hidden;clip-path:url(#shineDie);-webkit-clip-path:url(#shineDie)}
+.rail i{display:block;position:absolute;inset:-25% -55%;background:linear-gradient(116deg,transparent 28%,#af8fff7f 32%,#70f3ffad 35%,#fffd9e99 36%,#f991a862 37.6%,transparent 38.8%,transparent 40%,#fffff7ef 41%,transparent 42%,transparent 64%,#ff8de5c7 67%,#fff597 69%,#6fe8fbd9 70%,transparent 73%);transform:translate3d(var(--shineX,0),0,0);opacity:var(--shine,0)}
+.flash{pointer-events:none}
+.art-only .furniture,.art-only .fall,.art-only .rail,.art-only .flash{visibility:hidden}
+.sheet .stage :is(.refraction,.rail,.flash){display:none}
+.sheet .stage .furniture,.sheet .stage .fall{visibility:visible}
+.sheet .qingkong{background:#fff;font-family:Inter,Note,NoteExt,Autumn,sans-serif}
+@media(prefers-reduced-motion:reduce){.stage .rail{visibility:hidden}}
+.fall::after{content:"";position:absolute;inset:auto -5.7% -1.15% auto;width:17.5%;aspect-ratio:1;
+  transform:rotate(-35deg);transform-origin:50% 62%;
+  background:linear-gradient(133deg,transparent calc(var(--incidence,50%) - 17%),#ffb03887 calc(var(--incidence,50%) - 6%),#ffffceb3 var(--incidence,50%),#ff9b5a73 calc(var(--incidence,50%) + 7%),transparent calc(var(--incidence,50%) + 17%));
+  mask:url(assets/qingkong/leaf.svg) center/cover;-webkit-mask:url(assets/qingkong/leaf.svg) center/cover}
+.sheet .fall::after,.matte .fall::after{display:none}
+
+/* Typesetting remains independent of the light path. */
+@font-face{font-family:QingkongMoves;src:url(assets/qingkong/moves.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:QingkongMoves;src:url(assets/qingkong/moves-bold.woff) format("woff");font-weight:700;font-display:swap}
+.qingkong #rules .effect,.qingkong #rules .damage-kind{font-family:Inter,QingkongMoves,Note,NoteExt,sans-serif}
+.qingkong #rules .skill-title{font-family:QingkongMoves,Display,DisplayExt,sans-serif}
+
+/* All type sits on the painted scene. Keylines are confined to the ink glyphs. */
+.qingkong .front{--weight:6.5px;--keyline:#201725}
+.qingkong #rules .effect{stroke-width:4.8px;fill:#fffdf8}
+.qingkong #rules .damage-kind{stroke-width:4.3px;fill:#fffdf8}
+.qingkong #imprint text:not(.note text,[fill="#221a2b"]){paint-order:stroke fill;stroke:#1c1930;stroke-width:3.4px;stroke-linejoin:round}
+.qingkong #imprint text[fill="#221a2b"]{stroke:#221a2b;stroke-width:.65px}
+.qingkong #imprint use[href="#inupaw"],.qingkong #imprint image{filter:drop-shadow(0 1px 1.3px #12102a) drop-shadow(0 0 1.6px #191427)}
