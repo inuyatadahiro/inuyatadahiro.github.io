@@ -165,6 +165,7 @@ function makeQingKong(stage){
   }
   const layer=selector=>stage.querySelector(selector).style;
   const sun=makeSunlight(stage.querySelector('.sky-optics'),max);
+  const outline=CharacterFoil.mount(stage,false,max);
   const fur=layer('.fur-light');
   const leaf=layer('.leaf-light'),rim=layer('.edge-light'),cords=layer('.collar-light');
   const sword=layer('.sword-light'),silk=layer('.brocade');
@@ -175,12 +176,16 @@ function makeQingKong(stage){
   // A lit surface does not imply that the other surfaces are lit.
   function reveal(x,y,a){
     sun(x,y);
+    const {forward,top,power}=outline(x,y,a);
+    // The legacy pearlescent washes stay below the new fine engraving.
+    const under=power*smooth((-top-.28)/.68);
+    const upper=power*smooth((.61*forward+.79*top-.4)/.6);
     leaf.opacity=(.12+.88*glancing(x+.22*y,-.65,.63)).toFixed(3);
-    rim.opacity=(.12+.84*glancing(y-.23*x,-.64,.57)).toFixed(3);
-    cords.opacity=(.08+.85*glancing(x-.62*y,.13,.56)*a).toFixed(3);
+    rim.opacity=(.10+.23*upper).toFixed(3);
+    cords.opacity=(.07+.35*under*glancing(x-.62*y,.13,.7)).toFixed(3);
     silk.opacity=(.98*smooth((x-.13)/.5)*(1-.52*smooth((y-.32)/.63))).toFixed(3);
-    fur.opacity=(glancing(y-.14*x,.69,.6)*.94).toFixed(3);
-    sword.opacity=(.15+.85*glancing(y+.25*x,.66,.54)).toFixed(3);
+    fur.opacity=(.43*under*glancing(y-.14*x,-.21,1.15)).toFixed(3);
+    sword.opacity=(.15+.85*under*glancing(y+.25*x,-.66,.54)).toFixed(3);
     inset.transform='translate('+(-12*x).toFixed(2)+'px,'+(-9*y).toFixed(2)+'px)';
     edge.transform='translateX('+(-583*x+352*y).toFixed(2)+'px)';
   }

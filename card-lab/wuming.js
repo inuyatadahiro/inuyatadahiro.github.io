@@ -125,9 +125,10 @@ function makeQingKong(stage){
     else if(manual)manual(latest);
   }
   const cast=makeBlackOptics(stage,max);
+  const outline=CharacterFoil.mount(stage,true,max);
   function render(x,y,a){
     if(reduce.matches)x=y=a=0;
-    latest=[x,y,a];draw(x,y,a);cast(x,y,a);
+    latest=[x,y,a];draw(x,y,a);cast(x,y,a);outline(x,y,a);
   }
   render(0,0,0);return {render};
 }

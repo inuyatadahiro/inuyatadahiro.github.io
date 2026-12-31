@@ -1,5 +1,5 @@
-@font-face{font-family:CrownSC;src:url(assets/crown/regular.woff) format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:CrownSC;src:url(assets/crown/bold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:CrownSC;src:url(assets/crown/regular.woff?v=35) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:CrownSC;src:url(assets/crown/bold.woff?v=35) format('woff');font-weight:700;font-display:swap}
 .crown{font-family:Inter,CrownSC,Note,NoteExt,'PingFang SC',sans-serif;background:radial-gradient(ellipse at 55% 34%,#544031 0%,transparent 63%),radial-gradient(ellipse at 36% 64%,#33202a 0,transparent 64%),#13121b}
 .crown .mast strong{font-family:CrownSC,'PingFang SC',sans-serif}
 .crown .controls{background:#16141de6}
@@ -25,6 +25,7 @@
 .any-cost{filter:drop-shadow(0 1px 2px #150c1e)}
 .rules-copy,.inscription,.colophon{stroke:var(--ink);fill:#fffdf6;text-shadow:0 1.5px 1.55px #160d1fb5}
 .foilType .effect-ink{font-size:37.2px;letter-spacing:.19px;stroke-width:5.2}
+.foilType #effect-rule .limit-count{fill:#ffda77}
 .foilType .inscription{stroke-width:4.55;fill:#fff5d6}
 .colophon{stroke-width:3.7;fill:#fff8e9}
 .pressmark{filter:drop-shadow(0 1px 2.1px #160d1f) drop-shadow(0 0 1px #130719)}

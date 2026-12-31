@@ -22,7 +22,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const style=stage.style, cutout=stage.querySelector('.portrait');
 const tilt=stage.querySelector('.tilt').style, reverse=stage.querySelector('.back').style;
 const rotator=stage.querySelector('.rotator');
-const fullArt=stage.dataset.rarity==='prismatic'||stage.dataset.rarity==='crown';
+const separateArt=['crown','common'].includes(stage.dataset.rarity);
+const fullArt=stage.dataset.rarity==='prismatic'||separateArt;
 const film=typeof makeFilm==='function' ? makeFilm(stage) : null;
 const turnMS=720;
 style.setProperty('--turn-duration',turnMS+'ms');
@@ -132,13 +133,13 @@ function showFace(back,animate=true){
 if(location.hash==='#back')showFace(true,false);
 flip.onclick=()=>{
  if(turning)return;
- if(stage.dataset.rarity==='crown' && stage.classList.contains('art-only'))portrait.click();
+ if(separateArt && stage.classList.contains('art-only'))portrait.click();
  showFace(!rear)
 };
 portrait.onclick=()=>{
  if(fullArt){
    const clean=stage.classList.toggle('art-only');
-   if(stage.dataset.rarity==='crown'){reset(true);invalidate()}
+   if(separateArt){reset(true);invalidate()}
    portrait.setAttribute('aria-pressed',clean);
    portrait.querySelector('span').textContent=clean?'恢复卡面':'欣赏插画';
    return;

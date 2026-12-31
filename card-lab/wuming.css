@@ -12,7 +12,7 @@
 .wuming .refraction{overflow:hidden}
 .wuming .portable-foil{background:url(assets/wuming/etched-rest.webp) center/100% 100% no-repeat}
 .wuming .is-lit .portable-foil{display:none}
-.wuming .matte :is(.refraction,.moonfire,.sparks),.sheet .wuming :is(.refraction,.moonfire,.sparks){display:none}
+.wuming .matte :is(.refraction,.character-foil,.moonfire,.sparks),.sheet .wuming :is(.refraction,.character-foil,.moonfire,.sparks){display:none}
 html:not(.sheet) .wuming .art-only :is(.scene,.accents,.furniture,.sparks){visibility:hidden}
 .wuming .silhouette,.wuming .copy,.wuming .rule-name,.wuming #imprint text:not(.note text,[fill="#221a2b"]){paint-order:stroke fill;stroke:#0d0b1a;stroke-linejoin:round}
 .wuming .silhouette{fill:#fffaf4;stroke-width:6px}
@@ -43,4 +43,4 @@ html:not(.sheet) .stage .die-cut{-webkit-mask-image:none;mask-image:none;-webkit
 .chrome-glint{position:absolute;inset:0;pointer-events:none;overflow:hidden;mask:url(assets/wuming/chrome.svg) center/100% 100% no-repeat;-webkit-mask:url(assets/wuming/chrome.svg) center/100% 100% no-repeat}
 .chrome-glint i{display:block;position:absolute;inset:-35% -55%;background:linear-gradient(123deg,transparent 20%,#dd608000 27%,#ec7298bf 29.8%,#ffe4b5e9 30.7%,#bb9df4bd 31.9%,transparent 33.8%,transparent 52%,#75a7e969 55%,#b0f1fee9 56.6%,#fff6d5f5 57.4%,#f3b2cdac 58.2%,transparent 60%,transparent 73%,#a3d0ecaf 75%,#ffbcb4b7 76.3%,transparent 78%);transform:translate3d(var(--chrome-x,0%),var(--chrome-y,0%),0);opacity:var(--chrome-alpha,.14)}
 .wuming .matte .chrome-glint,.wuming .art-only .chrome-glint,.sheet .chrome-glint{display:none}
-html:not(.sheet) .wuming .art-only :is(.refraction,.moonfire){visibility:hidden}
+html:not(.sheet) .wuming .art-only :is(.refraction,.character-foil,.moonfire){visibility:hidden}

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101821">
+<title>火能量（一星） · 大愿陟遐第一季效果卡</title>
+<link rel="icon" href="assets/fire.svg">
+<link rel="preload" as="image" href="assets/energy/fire-crater.webp">
+<link rel="preload" href="assets/energy/Bold.woff?v=35" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="card.css?v=35.1">
+<link rel="stylesheet" href="energy.css?v=35">
+<script src="energy.js?v=31" defer></script>
+<script src="wuming-card.js?v=35.1" defer></script>
+<script src="perf.js?v=2" defer></script>
+</head>
+<body class="energy">
+<svg class="resources" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <path id="spark" d="M0-45C3-9 6-5 30 0C6 4 3 7 0 45C-3 7-5 4-30 0C-5-4-3-8 0-45Z"/>
+ <g id="inupaw">
+ <ellipse cx="-19" cy="-22" rx="9.7" ry="14" transform="rotate(-15 -19 -22)"/><ellipse cx="5" cy="-25" rx="10" ry="14" transform="rotate(12 5 -25)"/>
+ <ellipse cx="-35" cy="0" rx="9" ry="12" transform="rotate(-30 -35 0)"/><ellipse cx="24" cy="-5" rx="9" ry="12" transform="rotate(29 24 -5)"/>
+ <path d="M-7-6C-19-6-24 6-29 13C-40 27-23 38-13 33Q-7 29 3 33C20 40 26 22 16 11C10 4 5-7-7-6"/>
+ </g>
+
+<!-- Shared printing stock for the front and back. -->
+<linearGradient id="pearlStock" x1="0" y1=".1" x2=".97" y2=".7">
+ <stop stop-color="#c9cedb"/><stop offset=".125" stop-color="#eff1f3"/>
+ <stop offset=".197" stop-color="#dfe7eb"/><stop offset=".251" stop-color="#f6f1e6"/>
+ <stop offset=".35" stop-color="#c3c5d0"/><stop offset=".46" stop-color="#e8e8e9"/>
+ <stop offset=".57" stop-color="#f4f7f3"/><stop offset=".68" stop-color="#c9d1dd"/>
+ <stop offset=".805" stop-color="#f0e6dc"/><stop offset=".903" stop-color="#fafaf3"/>
+ <stop offset="1" stop-color="#c8c4ce"/>
+</linearGradient>
+<path id="stock" fill-rule="evenodd" d="M52 0H948A52 52 0 0 1 1000 52V1345A52 52 0 0 1 948 1397H52A52 52 0 0 1 0 1345V52A52 52 0 0 1 52 0Z M52 24H948A28 28 0 0 1 976 52V1345A28 28 0 0 1 948 1373H52A28 28 0 0 1 24 1345V52A28 28 0 0 1 52 24Z"/>
+<pattern id="satin" width="4.6" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+ <path d="M0 0V5.5" stroke="#627090" stroke-width="1.3" opacity=".21"/>
+ <path d="M2 .3V5.5" stroke="#fff" stroke-width="1.15" opacity=".7"/>
+</pattern>
+<g id="bevel">
+ <use href="#stock" fill="url(#pearlStock)"/>
+
+ <use href="#stock" fill="url(#satin)" opacity=".32"/>
+<rect x="23" y="23" width="954" height="1351" rx="29" fill="none" stroke="#463343" stroke-opacity=".58" stroke-width="2.2"/>
+ <rect x="1.7" y="1.7" width="996.6" height="1393.6" rx="50" fill="none" stroke="#fffef9" stroke-opacity=".81" stroke-width="2.35"/>
+</g>
+
+</defs>
+</svg>
+<header class="sheet-head">
+ <nav class="sheet-actions" aria-label="尺寸校样">
+  <a href="fire-energy.html">‹ 返回互动卡面</a>
+  <button id="print-sheet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1"/></svg>打印校样</button>
+ </nav>
+ <div class="sheet-brand">
+  <img src="assets/inukasa-wordmark-a.svg" alt="INUKASA" width="90" height="17">
+  <span>大愿陟遐　/　第一季收藏卡</span>
+ </div>
+ <div class="sheet-title"><h1>火能量（效果卡）<span>尺寸校样</span></h1><span>S1 E01　·　一星 · 能量</span></div>
+</header>
+<header class="mast">
+  <h1><span class="crest"><svg viewBox="-53 -47 96 96" aria-hidden="true"><use href="#inupaw" fill="currentColor"/></svg></span><strong>大愿陟遐</strong><span>第一季收藏卡</span></h1>
+  <button id="zoom" aria-pressed="false" aria-label="放大卡牌" title="放大卡牌">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5m11-5v5h-5"/></svg>
+  </button>
+</header>
+<main>
+<div class="viewer" id="viewer">
+<div class="stage" id="stage" data-element="fire" style="--rim:2.4cqw" data-rarity="common" aria-label="火能量 · 效果卡">
+ <div class="tilt">
+ <div class="rotator">
+<svg class="cropmarks first" viewBox="0 0 73 98" aria-hidden="true"><path d="M0 5H3.5M5 0V3.5M68 0V3.5M69.5 5H73M0 93H3.5M5 94.5V98M68 94.5V98M69.5 93H73" fill="none" stroke="currentColor" stroke-width=".14"/></svg>
+<svg class="cropmarks second" viewBox="0 0 73 98" aria-hidden="true"><path d="M0 5H3.5M5 0V3.5M68 0V3.5M69.5 5H73M0 93H3.5M5 94.5V98M68 94.5V98M69.5 93H73" fill="none" stroke="currentColor" stroke-width=".14"/></svg>
+ <article class="face front" aria-label="火能量，效果卡，火元素，一星。从墓地回收一张已经使用过的火属性指示物">
+<div class="die-cut">
+<svg class="print energy-print" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="edgePaper" x2=".85" y2=".66">
+   <stop stop-color="#fdfaf0"/><stop offset=".2" stop-color="#e9e6de"/><stop offset=".45" stop-color="#fffdf5"/>
+   <stop offset=".79" stop-color="#e6e1d8"/><stop offset="1" stop-color="#f5f0e5"/>
+  </linearGradient>
+  <clipPath id="printedArea"><rect x="24" y="24" width="952" height="1349" rx="29"/></clipPath>
+  <linearGradient id="enamel" x1=".05" y1=".5" x2=".89" y2=".03">
+   <stop stop-color="#8d221f"/><stop offset=".31" stop-color="#c32f20"/><stop offset=".66" stop-color="#f36a35"/><stop offset="1" stop-color="#c32f20"/>
+  </linearGradient>
+  <linearGradient id="upperInk" x1="0" y1=".65" x2=".98" y2=".26">
+   <stop stop-color="#f36a35"/><stop offset=".34" stop-color="#c32f20"/><stop offset=".8" stop-color="#8d221f"/><stop offset="1" stop-color="#681f28"/>
+  </linearGradient>
+  <linearGradient id="alabaster" x2=".15" y2="1">
+   <stop stop-color="#fffef6"/><stop offset=".47" stop-color="#fff7e7"/><stop offset=".95" stop-color="#faecd7"/><stop offset="1" stop-color="#fff6e6"/>
+  </linearGradient>
+  <linearGradient id="vellum" x1=".15" y1="0" x2=".79" y2="1">
+   <stop stop-color="#ffdebc"/><stop offset=".23" stop-color="#fff5e4"/><stop offset=".51" stop-color="#fff9ed"/><stop offset=".87" stop-color="#fff1db"/><stop offset="1" stop-color="#ffdebc"/>
+  </linearGradient>
+  <linearGradient id="lip" x2=".04" y2="1">
+   <stop stop-color="#fff2d6"/><stop offset=".08" stop-color="#cfad92"/><stop offset=".27" stop-color="#fff6de"/>
+   <stop offset=".75" stop-color="#ead5b8"/><stop offset=".975" stop-color="#9c6e59"/><stop offset="1" stop-color="#fff6e4"/>
+  </linearGradient>
+  <linearGradient id="labelLight" x2=".08" y2="1">
+   <stop stop-color="#fffef7"/><stop offset=".58" stop-color="#fff5dc"/><stop offset="1" stop-color="#e0c6a6"/>
+  </linearGradient>
+  <linearGradient id="fineRule">
+   <stop stop-color="#c32f20"/><stop offset="1" stop-color="#f36a35" stop-opacity=".07"/>
+  </linearGradient>
+  <linearGradient id="sunprint" x2=".8" y2=".45">
+   <stop stop-color="#fffde1" stop-opacity=".04"/><stop offset=".48" stop-color="#ffd17a" stop-opacity=".68"/><stop offset="1" stop-color="#fff6d5" stop-opacity=".1"/>
+  </linearGradient>
+  <pattern id="fibre" width="370" height="370" patternUnits="userSpaceOnUse">
+   <image href="assets/grain.webp" width="370" height="370" preserveAspectRatio="none"/>
+  </pattern>
+  <pattern id="wavePaper" width="106" height="53" patternUnits="userSpaceOnUse">
+   <image width="106" height="53" href="assets/silk.svg"/>
+  </pattern>
+  <path id="seal" d="M131 194 C103 181 76 165 70 142 C66 120 80 103 99 85 C92 109 96 123 107 126 C99 109 109 92 125 78 C141 63 142 49 138 36 C162 52 173 76 164 96 C153 119 159 136 173 138 C181 131 183 121 178 112 C196 126 202 146 185 164 C170 180 146 187 131 194 Z M129 178 C109 175 100 164 102 150 C103 141 115 131 125 120 C123 135 114 144 118 154 C122 164 135 163 145 155 C151 149 153 140 151 134 C168 144 169 160 157 170 C150 176 139 180 129 178 Z" fill-rule="evenodd"/>
+  <path id="classPlate" d="M39 93L46 66Q51 40 81 40H204L189 75Q182 93 158 93Z"/>
+  <path id="gradePlate" d="M36 133L45 99Q48 85 71 85H188L176 113Q170 130 146 130H54Q42 130 36 133Z"/>
+  <linearGradient id="plaqueSilver" x1="0" y1=".23" x2="1" y2=".56">
+   <stop stop-color="#89888a"/><stop offset=".12" stop-color="#fffcf5"/><stop offset=".31" stop-color="#aaaeb4"/>
+   <stop offset=".57" stop-color="#f5f5f2"/><stop offset=".72" stop-color="#98999e"/>
+   <stop offset=".91" stop-color="#fbfcf9"/><stop offset="1" stop-color="#96949a"/>
+  </linearGradient>
+  <linearGradient id="plaquePaper" x2=".08" y2="1">
+   <stop stop-color="#fffefb"/><stop offset=".4" stop-color="#fffaf1"/><stop offset="1" stop-color="#f7e9d7"/>
+  </linearGradient>
+  <linearGradient id="fireEnamel" x1=".12" y1=".1" x2=".74" y2=".93">
+   <stop stop-color="#f36a35"/><stop offset=".38" stop-color="#c32f20"/>
+   <stop offset=".75" stop-color="#8d221f"/><stop offset="1" stop-color="#681f28"/>
+  </linearGradient>
+  <clipPath id="plaqueCut"><use href="#rulePlaque"/></clipPath>
+  <path id="rulePlaque" d="M379 1318C411 1281 384 1168 476 1168H935C900 1200 937 1318 838 1318Z"/>
+ </defs>
+
+ <!-- Continuous pale stock, with all colour confined inside the die. -->
+ <rect width="1000" height="1397" rx="52" fill="url(#edgePaper)"/>
+ <g clip-path="url(#printedArea)">
+  <rect x="24" y="24" width="952" height="1349" fill="url(#enamel)"/>
+  <path d="M24 24H976V117C726 145 633 97 465 124Q174 172 24 125Z" fill="url(#upperInk)"/>
+  <path d="M26 24H734Q586 116 303 52Q117 13 26 126Z" fill="#ffb253" opacity=".28"/>
+  <path d="M-10 32Q52 33 163 21Q49 57 24 154V69Z" fill="#ffdc9e" opacity=".6"/>
+  <path d="M19 151Q91 96 306 130T720 69Q927 -7 990 51V165Z" fill="#8d221f" opacity=".24"/>
+  <path d="M364 139C690 131 619 -8 957 24C678 12 686 149 364 139Z" fill="url(#sunprint)" opacity=".65"/>
+  <path d="M518 131C725 112 775 16 974 56C814 50 750 137 518 131Z" fill="#8d221f" opacity=".73"/>
+  <path d="M558 131Q634 125 745 81Q626 134 558 131Z" fill="#ffcf82"/>
+  <path d="M37 205L50 672Q50 772 24 836V213Z" fill="#ffc787" opacity=".37"/>
+  <path d="M976 184Q947 302 954 714L976 820Z" fill="#8d221f" opacity=".46"/>
+
+  <!-- Warm paper below the illustration. The small flame is the same die as the gem. -->
+  <path d="M13 789Q40 869 121 869H848Q960 869 990 735V1383H13Z" fill="url(#vellum)"/>
+  <path d="M0 864Q226 882 495 864Q819 837 993 873L1000 1203C742 1273 601 1121 288 1229Q74 1281 0 1280Z" fill="url(#alabaster)" opacity=".52"/>
+  <path d="M21 774Q28 852 76 856C45 846 60 845 91 847H948C648 870 202 830 121 879Q48 911 21 926Z" fill="#c32f20"/>
+  <path d="M27 887Q63 857 182 858C81 875 80 917 24 930Z" fill="#f36a35"/>
+  <path d="M20 899C57 888 69 872 129 866Q68 886 20 918Z" fill="#ffbd73"/>
+  <path d="M703 860Q949 851 971 778L986 817C905 894 791 842 703 860Z" fill="#8d221f"/>
+  <use href="#seal" transform="translate(500 797) scale(2.54)" fill="#f36a35" opacity=".117"/>
+  <path d="M25 1206C179 1075 404 1284 741 1111C460 1281 169 1098 25 1240Z" fill="#f36a35" opacity=".15"/>
+  <path d="M22 1218C180 1087 380 1274 740 1111C380 1301 179 1088 22 1237Z" fill="#fffdfa" opacity=".88"/>
+  <path d="M24 1308C294 1156 469 1331 768 1199Q911 1137 980 996V1376H24Z" fill="#f36a35" opacity=".09"/>
+  <path d="M24 1286C381 1171 699 1456 977 1080V1380H24Z" fill="url(#wavePaper)" opacity=".22"/>
+  <path d="M-21 1313C186 1184 580 1310 791 1202Q932 1132 1007 1013C773 1438 277 1138 -21 1313Z" fill="#fffdf4" opacity=".93"/>
+  <path d="M52 1257C265 1194 549 1326 854 1191Q681 1284 369 1248Q130 1228 52 1257Z" fill="#f36a35" opacity=".26"/>
+  <path d="M735 1375Q944 1339 981 1181V1380Z" fill="#f36a35"/>
+  <path d="M807 1376Q955 1340 977 1221V1377Z" fill="#c32f20"/>
+  <path d="M914 1375Q971 1347 977 1298V1375Z" fill="#8d221f"/>
+  <path d="M788 1373Q909 1345 963 1240Q927 1343 788 1373Z" fill="#ffcf83"/>
+  <path d="M742 1366Q882 1343 941 1254Q868 1353 742 1366Z" fill="#8d221f" opacity=".58"/>
+
+  <!-- Inset illustration, bounded on all sides. -->
+  <rect x="49" y="145" width="902" height="715" rx="16" fill="#681f28" opacity=".52"/>
+  <rect x="49" y="142" width="902" height="714" rx="15" fill="url(#lip)" stroke="#8d221f" stroke-width="2.2"/>
+  <rect x="59" y="153" width="882" height="692" rx="7" stroke="#401f25" stroke-width="3.5" fill="#18131b"/>
+  <rect x="27" y="28" width="946" height="1341" fill="url(#fibre)" opacity=".103" style="mix-blend-mode:multiply"/>
+ </g>
+ <use href="#stock" fill="url(#fibre)" opacity=".08" style="mix-blend-mode:multiply"/>
+ <rect x="24" y="24" width="952" height="1349" rx="29" fill="none" stroke="#8d221f" stroke-width="2.5" opacity=".74"/>
+ <rect x="1.75" y="1.75" width="996.5" height="1393.5" rx="50.25" fill="none" stroke="#fffdf4" stroke-width="2.3"/>
+
+ <g class="energy-type" font-weight="700">
+  <g id="tagsInk">
+   <use href="#gradePlate" y="2" fill="#681f28"/>
+   <use href="#gradePlate" fill="#ffe1a2" stroke="#8d221f" stroke-width="2.4"/>
+   <use href="#classPlate" y="2" fill="#681f28"/>
+   <use href="#classPlate" fill="url(#labelLight)" stroke="#8d221f" stroke-width="2"/>
+   <text x="118" y="79" font-size="32" text-anchor="middle" letter-spacing="1.5" fill="#432023">效果卡</text>
+   <text x="109" y="120" text-anchor="middle" font-family="Inter,sans-serif" font-size="25" font-style="italic" letter-spacing="1.25" fill="#5c2918">BASIC</text>
+  </g>
+  <text x="221" y="111" font-size="70" letter-spacing="1.5" fill="#fffdf3" stroke="#8d221f" stroke-width="4.3" paint-order="stroke fill">火能量</text>
+  <text x="842" y="108" font-size="38" fill="#fff5df" text-anchor="end" letter-spacing="2">火元素</text>
+  <image href="assets/fire.svg" x="846" y="26" width="116" height="116"/>
+
+  <g transform="translate(-6 7)">
+  <rect x="79" y="933" width="139" height="56" rx="28" fill="#c32f20"/>
+  <rect x="83" y="937" width="131" height="48" rx="24" fill="none" stroke="#fff9e3" stroke-width="1.6" opacity=".81"/>
+  <text x="149" y="975" text-anchor="middle" fill="#fffaf0" font-size="34" letter-spacing="4">效果</text>
+  <text x="241" y="982" fill="#3a201f" font-size="54" letter-spacing="1.3">火能量</text>
+  <g transform="translate(432.5 960) scale(0.998971 1)" aria-hidden="true">
+   <path d="M0 0C35-20 84-4 157-9C116 0 96 3 71 3Q23 7 0 0Z" fill="#c32f20"/>
+   <path d="M36 10C101 12 123-14 218-13C166-10 107 25 36 10Z" fill="#f36a35" opacity=".8"/>
+   <path d="M101 14C232-30 334 6 486 0Q418 7 240 1Q175-2 101 14Z" fill="url(#fineRule)"/>
+   <path d="M6 1Q30-5 77-3Q42 2 6 1Z" fill="#ffcf82"/>
+  </g>
+  <text fill="#332329" x="80" y="1074" font-weight="400" font-size="42" letter-spacing="1" stroke="#332329" stroke-width=".34">从墓地回收一张已经使用过的火属性指示物</text>
+  </g>
+ </g>
+ <g id="effect-rule" class="energy-type">
+  <g aria-hidden="true">
+   <use href="#rulePlaque" y="5" fill="#743822" opacity=".19"/>
+   <use href="#rulePlaque" fill="url(#plaquePaper)" stroke="#786967" stroke-width="11" stroke-linejoin="round"/>
+   <g clip-path="url(#plaqueCut)">
+    <use href="#rulePlaque" fill="url(#wavePaper)" opacity=".16"/>
+    <path d="M375 1160H547C478 1187 524 1280 450 1325H366Z" fill="url(#fireEnamel)"/>
+    <path d="M365 1320C454 1309 455 1287 488 1253Q454 1313 407 1329Z" fill="#f36a35" opacity=".75"/>
+    <path d="M379 1316Q443 1303 469 1276Q432 1326 382 1327Z" fill="#ffcf82"/>
+    <path d="M420 1217Q439 1162 527 1170Q452 1175 420 1217Z" fill="#ffdc9d"/>
+    <path d="M425 1322C502 1308 462 1191 547 1166C480 1197 516 1303 435 1325Z" fill="url(#plaqueSilver)"/>
+    <use href="#seal" transform="translate(448 1237) scale(.374) translate(-130 -115)" fill="#fff4cb"/>
+    <path d="M816 1319Q883 1312 909 1225L941 1187V1328Z" fill="#c32f20"/>
+    <path d="M795 1320Q874 1312 901 1256Q880 1319 795 1320Z" fill="#ffcf82"/>
+    <path d="M499 1181H918M475 1305H840" fill="none" stroke="#ac734c" opacity=".56" stroke-width="1.7"/>
+   </g>
+   <use href="#rulePlaque" fill="none" stroke="url(#plaqueSilver)" stroke-width="7.7" stroke-linejoin="round"/>
+  </g>
+  <text x="699" y="1232" text-anchor="middle" fill="#402827" font-size="36" letter-spacing=".45" stroke="#402827" stroke-width=".55"><tspan>每张效果卡一回合仅能</tspan><tspan x="693" dy="46">使用<tspan class="limit-count" font-weight="700">一次</tspan>这样的效果。</tspan></text>
+ </g>
+ <g class="edition" transform="translate(12 21) scale(.976)" fill="#42252a" font-family="Inter, sans-serif">
+  <g aria-label="INUKASA" transform="translate(58.25 1222.6) scale(0.02953681) translate(60 90)">
+    <path d="M0.0 700.0L232.0 0.0L336.0 0.0L104.0 700.0Z" />
+    <path d="M469.0339038085938 700V0H603.929716796875L922.0339038085938 578.5990600585938H926.0339038085938V0H1026.0331103515625V700.0H891.1372973632813L573.0331103515625 121.5848388671875H569.0331103515625V700.0Z" />
+    <path d="M1423.7339770507813 712.0Q1350.07888671875 712.0 1289.7915942382813 682.4483032226562Q1229.5043017578125 652.8966064453125 1194.2687060546875 592.4771118164062Q1159.0331103515625 532.0576171875 1159.0331103515625 438.322021484375V0H1259.0323168945313V439.322021484375Q1259.0323168945313 502.35675048828125 1279.8772265625 542.8741149902344Q1300.7221362304688 583.3914794921875 1338.4233996582032 602.5639343261719Q1376.1246630859375 621.7363891601562 1425.9178759765625 621.7363891601562Q1476.7110888671875 621.7363891601562 1513.5962512207032 602.5639343261719Q1550.4814135742188 583.3914794921875 1571.0102221679688 542.8741149902344Q1591.5390307617188 502.35675048828125 1591.5390307617188 439.322021484375V0.0H1691.5382373046875V438.322021484375Q1691.5382373046875 532.0576171875 1655.5267932128907 592.4771118164062Q1619.5153491210938 652.8966064453125 1558.8602587890625 682.4483032226562Q1498.2051684570313 712.0 1423.7339770507813 712.0Z" />
+    <path d="M1810.5382373046875 700V0H1910.5374438476563V298.78216552734375L2190.400114746094 0.0H2315.3417041015628L1999.5137622070313 332.93133544921875L2320.4450976562503 700.0H2194.6874072265628L1910.5374438476563 377.8389892578125V700.0Z" />
+    <path d="M2390.4450976562503 700 2624.112028808594 0.0H2782.800261230469L3013.2027880859378 700.0H2907.476139894195L2705.4561450195315 67.33306884765625H2701.4561450195315L2495.1263134603946 700.0ZM2506.790007324219 486.70086669921875 2534.467985839844 406.93133544921875H2863.7892138671878L2891.2832934570315 486.70086669921875Z" />
+    <path d="M3389.064665527344 712.0Q3312.4324633789065 712.0 3254.604918212891 684.5516967773438Q3196.7773730468753 657.1033935546875 3164.7659289550784 607.1033935546875Q3132.7544848632815 557.1033935546875 3132.2027880859378 489.6322021484375H3237.4892871093753Q3237.8570849609378 527.6898193359375 3254.7536914062503 559.1554870605469Q3271.6502978515628 590.6211547851562 3305.5240161132815 609.1902160644531Q3339.3977343750003 627.75927734375 3389.6968676757815 627.75927734375Q3430.2832934570315 627.75927734375 3461.0650622558596 615.9546203613281Q3491.8468310546878 604.1499633789062 3509.599791259766 580.4486999511719Q3527.352751464844 556.7474365234375 3527.352751464844 521.0576171875Q3527.352751464844 485.0 3510.6802966308596 461.15509033203125Q3494.0078417968753 437.3101806640625 3465.295134277344 421.1377258300781Q3436.5824267578128 404.96527099609375 3401.3697192382815 392.83306884765625Q3366.1570117187503 380.70086669921875 3329.0765063476565 368.06866455078125Q3239.915495605469 336.9881591796875 3196.7718493652346 291.30426025390625Q3153.6282031250003 245.620361328125 3153.6282031250003 176.22967529296875Q3153.6282031250003 120.65509033203125 3181.3235461425784 78.32754516601562Q3209.0188891601565 36.0 3259.898131103516 12.0Q3310.7773730468753 -12.0 3379.1451708984378 -12.0Q3447.4324633789065 -12.0 3498.2197558593753 12.908050537109375Q3549.007048339844 37.81610107421875 3578.018492431641 81.95974731445312Q3607.0299365234378 126.1033935546875 3607.5816333007815 184.9423828125H3501.7434375000003Q3501.559538574219 151.06866455078125 3486.570982666016 125.4593505859375Q3471.5824267578128 99.85003662109375 3443.3409106445315 84.82122802734375Q3415.0993945312503 69.79241943359375 3373.2485644531253 69.79241943359375Q3339.742644042969 69.6085205078125 3312.8172290039065 79.68902587890625Q3285.891813964844 89.76953125 3270.6791064453128 111.562744140625Q3255.4663989257815 133.35595703125 3255.4663989257815 167.86187744140625Q3255.4663989257815 197.47119140625 3268.0066516113284 217.27584838867188Q3280.5469042968753 237.08050537109375 3304.7596118164065 251.6610107421875Q3328.9723193359378 266.24151611328125 3364.0816333007815 279.822021484375Q3399.1909472656253 293.40252685546875 3444.329069824219 309.7474365234375Q3495.8807666015628 327.7474365234375 3537.4841601562503 352.2474365234375Q3579.0875537109378 376.7474365234375 3603.507048339844 414.29913330078125Q3627.9265429687503 451.850830078125 3627.9265429687503 510.6898193359375Q3627.9265429687503 563.1610107421875 3601.1909472656253 609.3046569824219Q3574.4553515625003 655.4483032226562 3521.535856933594 683.7241516113281Q3468.6163623046878 712.0 3389.064665527344 712.0Z" />
+    <path d="M3725.9 700.0L3958.0 0.0L4116.6 0.0L4348.7 700.0L4244.0 700.0L4037.3 76.4L3830.6 700.0Z" />
+  </g>
+  <circle cx="206.5" cy="1236" r="2.9" fill="#c32f20" />
+  <text x="224" y="1245" font-size="22.55" font-weight="700" letter-spacing="1" fill="#8d221f">ENERGY</text>
+  <g fill="#8d221f">
+    <use href="#inupaw" transform="translate(74 1317) scale(.33)" />
+    <text x="99" y="1327" font-size="25.5" font-weight="700" font-style="italic" letter-spacing=".5">standard edition</text>
+  </g>
+  <g font-family="Mono, monospace" font-size="27" letter-spacing=".25">
+    <rect x="60" y="1258" width="106" height="33" rx="5" fill="#49282b" />
+    <text x="113" y="1283.2" font-size="24.5" text-anchor="middle" letter-spacing=".4" fill="#fff8e8" stroke="#fff8e8" stroke-width=".7">S1 E01</text>
+    <text x="183" y="1284">001-004</text>
+    <g id="rarity" data-rarity="common" transform="translate(327 1274)" role="img" aria-label="一星">
+      <path transform="scale(.60) translate(-32 -32)" d="M32 3 40.5 22.4 61 24.5 45.3 38.8 50 59 32 48 14 59 18.7 38.8 3 24.5 23.5 22.4Z" />
+    </g>
+  </g>
+  <text x="478" y="1360" text-anchor="middle" font-size="21.7" letter-spacing=".15" fill="#543338">© 2027.Inukasa Studio/DaiganChokuka</text>
+</g>
+</svg>
+<svg class="energy-art" role="img" aria-label="火属性珠悬在熔岩上方，火舌从两侧升起，火星飘向暗紫色的天空。" viewBox="0 0 880 688" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="bouncedLight">
+   <stop stop-color="#ffe389" stop-opacity=".68"/>
+   <stop offset=".56" stop-color="#ffac42" stop-opacity=".57"/>
+   <stop offset=".78" stop-color="#ff863b" stop-opacity=".19"/>
+   <stop offset="1" stop-color="#ff5410" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shadowCast">
+   <stop stop-color="#6e1421" stop-opacity=".50"/>
+   <stop offset=".58" stop-color="#a72020" stop-opacity=".31"/>
+   <stop offset="1" stop-color="#e4320c" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <image href="assets/energy/fire-crater.webp" width="880" height="688" preserveAspectRatio="xMidYMid slice"/>
+ <circle cx="440" cy="358" r="328" fill="url(#bouncedLight)"/>
+ <ellipse cx="440" cy="626" rx="169" ry="15" fill="url(#shadowCast)"/>
+ <image href="assets/fire.svg" x="171" y="65" width="538" height="538"/>
+</svg>
+<div class="plain-gloss" aria-hidden="true"></div>
+</div>
+</article>
+<article class="face back" aria-label="卡牌背面，靛蓝漩涡与大愿陟遐标志" aria-hidden="true" inert>
+<div class="die-cut">
+ <svg class="print" viewBox="0 0 1000 1397" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- The book mark is printed through the grain of the blue wash. -->
+  <defs>
+    <filter id="washInk" color-interpolation-filters="sRGB" x="-1%" y="-1%" width="102%" height="102%">
+      <feColorMatrix type="matrix" values="
+        .90 .07 .03 0 0
+        .04 .84 .12 0 .006
+        .02 .12 .84 0 .026
+        -.30 -.75 -.16 1.36 0" result="ink"/>
+      <!-- Let the pale edges of the cloud wash bleed into the same paper. -->
+      <feGaussianBlur in="ink" stdDeviation="2.7" result="bleed"/>
+      <feComposite in="ink" in2="bleed" operator="in" result="detail"/>
+      <feComponentTransfer in="bleed" result="soft">
+        <feFuncA type="linear" slope=".48"/>
+      </feComponentTransfer>
+      <!-- Restore only the black pigment at full resolution. -->
+      <feColorMatrix in="ink" type="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        -.7 -1.7 -.35 1.2 0" result="letterpress"/>
+      <feMerge>
+        <feMergeNode in="soft"/><feMergeNode in="detail"/><feMergeNode in="letterpress"/>
+      </feMerge>
+    </filter>
+    <radialGradient id="moonLight">
+      <stop stop-color="#fff4d7" stop-opacity=".63"/>
+      <stop offset=".62" stop-color="#fff4d7" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fff4d7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <clipPath id="backCut"><rect width="1000" height="1397" rx="52"/></clipPath>
+  <image clip-path="url(#backCut)" href="assets/indigo.webp" width="1000" height="1397" preserveAspectRatio="xMidYMid slice"/>
+  <ellipse cx="505" cy="686" rx="173" ry="165" fill="url(#moonLight)"/>
+  <image class="title-ink" href="assets/logo-title.webp" x="111" y="548.75" width="778" height="299.5" filter="url(#washInk)" style="mix-blend-mode:multiply"/>
+  <use href="#bevel"/>
+ </svg>
+ <div class="plain-gloss" aria-hidden="true"></div>
+</div>
+ </article>
+ </div>
+ </div>
+</div>
+</div>
+<div class="actions">
+<nav class="picker" aria-label="选择卡牌"><a href="./" data-element="fire"><img alt="" width="21" height="21" src="assets/fire.svg">忠孝</a>
+<a href="xiaowu.html" data-element="space"><img alt="" width="21" height="21" src="assets/space.svg">小武</a>
+<a href="gang.html" data-element="wind"><img alt="" width="21" height="21" src="assets/wind.svg">间田刚</a>
+<a href="palu.html" data-element="none"><img alt="" width="21" height="21" src="assets/none.svg">帕鲁</a>
+<a href="qingkong.html" class="variant" aria-label="忠孝（晴空）"><img alt="" width="21" height="21" src="assets/qingkong/leaf.svg">晴空</a>
+<a href="wuming.html" class="variant" aria-label="无名（报偿）"><img alt="" width="21" height="21" src="assets/wuming/eclipse.svg">无名</a>
+<a href="crown.html" class="variant" aria-label="恍如隔世（皇冠）"><img alt="" width="21" height="21" src="assets/crown/gold.svg">皇冠</a>
+<a href="crown-prism.html" class="variant" aria-label="恍如隔世（异色棱彩皇冠）"><img alt="" width="21" height="21" src="assets/crown/prism.svg">异色</a>
+<a href="fire-energy.html" class="variant" aria-label="火能量（效果卡）" aria-current="page"><img alt="" width="21" height="21" src="assets/energy/star.svg">火能量</a></nav>
+<nav class="controls" aria-label="收藏卡预览">
+ <button id="flip" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V4.5Q7 3 8.5 3h7Q17 3 17 4.5V7M7 16v3.5Q7 21 8.5 21h7Q17 21 17 19.5V16M5 9C-1 12 3 15 11 15c11 0 13-4.5 8-6m-9 3 3 2.9L10 18"/></svg><span>查看卡背</span></button>
+ <button id="portrait" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="slash" d="M3 3l18 18"/></svg><span>欣赏插画</span></button>
+ <button id="foil" role="switch" aria-checked="true" aria-label="白膜"><span>白膜</span><i></i></button>
+</nav>
+</div>
+</main>
+<footer class="sheet-foot">
+ <div class="proof-dims">
+  <div><small>成品尺寸</small><b>63 × 88 mm</b></div>
+  <div><small>纸边宽度</small><b>约 1.5 mm</b></div>
+  <div><small>比例校验</small><svg class="proof-scale" viewBox="0 0 500 62" role="img" aria-label="两端刻度线相隔 50 毫米">
+    <path d="M0 20H500M0 0V35M50 13V27M100 5V33M150 13V27M200 5V33M250 13V27M300 5V33M350 13V27M400 5V33M450 13V27M500 0V35" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <text x="0" y="61" font-size="26">0</text><text x="500" y="61" text-anchor="end" font-size="26">50 mm</text>
+  </svg></div>
+ </div>
+ <p>用 A4 纸按实际大小（100%）单面打印，关闭「适合页面」和页眉页脚。先量两端刻度线，间距应为 50 毫米，再沿角标裁下卡面，检查图窗和小字。</p>
+ <p>本页用于核对尺寸和排版。正面使用完整纸边与封闭图窗，正式制版前请按印厂刀模做出血与纸样。</p>
+</footer>
+</body>
+</html>

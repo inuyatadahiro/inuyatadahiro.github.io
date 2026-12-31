@@ -41,7 +41,7 @@ html:not(.sheet) .qingkong .art-only :is(.landscape,.lit-figure,.refraction){wid
 .rail{overflow:hidden;clip-path:url(#shineDie);-webkit-clip-path:url(#shineDie)}
 .rail i{display:block;position:absolute;inset:-25% -55%;background:linear-gradient(116deg,transparent 28%,#af8fff7f 32%,#70f3ffad 35%,#fffd9e99 36%,#f991a862 37.6%,transparent 38.8%,transparent 40%,#fffff7ef 41%,transparent 42%,transparent 64%,#ff8de5c7 67%,#fff597 69%,#6fe8fbd9 70%,transparent 73%);transform:translate3d(var(--shineX,0),0,0);opacity:var(--shine,0)}
 .flash{pointer-events:none}
-.art-only .furniture,.art-only .fall,.art-only .rail,.art-only .flash{visibility:hidden}
+.art-only .character-foil,.art-only .furniture,.art-only .fall,.art-only .rail,.art-only .flash{visibility:hidden}
 .sheet .stage :is(.refraction,.rail,.flash){display:none}
 .sheet .stage .furniture,.sheet .stage .fall{visibility:visible}
 .sheet .qingkong{background:#fff;font-family:Inter,Note,NoteExt,Autumn,sans-serif}
