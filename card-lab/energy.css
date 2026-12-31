@@ -2,7 +2,6 @@
 @font-face{font-family:Energy;src:url(assets/energy/Bold.woff?v=35) format('woff');font-weight:700;font-display:swap}
 .energy{background:radial-gradient(ellipse at 51% 25%,#3e2931 0,transparent 58%),radial-gradient(ellipse at 16% 16%,#1e2f41,transparent 65%),#0c141f;font-family:Inter,Energy,Note,NoteExt,'PingFang SC',sans-serif}
 .energy .mast strong,.energy-type{font-family:Energy,Note,NoteExt,'PingFang SC','Microsoft YaHei',sans-serif}
-.energy-type .limit-count{fill:#af2418;stroke:none}
 .energy .energy-print{background:#f5f1e8}
 .energy-art{position:absolute;left:6%;top:11.0952%;width:88%;height:49.2484%;border-radius:.55cqw;overflow:hidden;background:#102334;display:block}
 .energy .plain-gloss{position:absolute;inset:0 -48%;pointer-events:none;opacity:0;background:linear-gradient(117deg,transparent 31%,#ffffff40 42%,#fff 49%,#ffffff99 53%,transparent 68%)}

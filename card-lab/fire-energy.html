@@ -9,7 +9,7 @@
 <link rel="preload" as="image" href="assets/energy/fire-crater.webp">
 <link rel="preload" href="assets/energy/Bold.woff?v=35" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="card.css?v=35.1">
-<link rel="stylesheet" href="energy.css?v=35">
+<link rel="stylesheet" href="energy.css?v=36">
 <script src="energy.js?v=31" defer></script>
 <script src="wuming-card.js?v=35.1" defer></script>
 <script src="perf.js?v=2" defer></script>
@@ -115,20 +115,6 @@
   <path id="seal" d="M131 194 C103 181 76 165 70 142 C66 120 80 103 99 85 C92 109 96 123 107 126 C99 109 109 92 125 78 C141 63 142 49 138 36 C162 52 173 76 164 96 C153 119 159 136 173 138 C181 131 183 121 178 112 C196 126 202 146 185 164 C170 180 146 187 131 194 Z M129 178 C109 175 100 164 102 150 C103 141 115 131 125 120 C123 135 114 144 118 154 C122 164 135 163 145 155 C151 149 153 140 151 134 C168 144 169 160 157 170 C150 176 139 180 129 178 Z" fill-rule="evenodd"/>
   <path id="classPlate" d="M39 93L46 66Q51 40 81 40H204L189 75Q182 93 158 93Z"/>
   <path id="gradePlate" d="M36 133L45 99Q48 85 71 85H188L176 113Q170 130 146 130H54Q42 130 36 133Z"/>
-  <linearGradient id="plaqueSilver" x1="0" y1=".23" x2="1" y2=".56">
-   <stop stop-color="#89888a"/><stop offset=".12" stop-color="#fffcf5"/><stop offset=".31" stop-color="#aaaeb4"/>
-   <stop offset=".57" stop-color="#f5f5f2"/><stop offset=".72" stop-color="#98999e"/>
-   <stop offset=".91" stop-color="#fbfcf9"/><stop offset="1" stop-color="#96949a"/>
-  </linearGradient>
-  <linearGradient id="plaquePaper" x2=".08" y2="1">
-   <stop stop-color="#fffefb"/><stop offset=".4" stop-color="#fffaf1"/><stop offset="1" stop-color="#f7e9d7"/>
-  </linearGradient>
-  <linearGradient id="fireEnamel" x1=".12" y1=".1" x2=".74" y2=".93">
-   <stop stop-color="#f36a35"/><stop offset=".38" stop-color="#c32f20"/>
-   <stop offset=".75" stop-color="#8d221f"/><stop offset="1" stop-color="#681f28"/>
-  </linearGradient>
-  <clipPath id="plaqueCut"><use href="#rulePlaque"/></clipPath>
-  <path id="rulePlaque" d="M379 1318C411 1281 384 1168 476 1168H935C900 1200 937 1318 838 1318Z"/>
  </defs>
 
  <!-- Continuous pale stock, with all colour confined inside the die. -->
@@ -203,25 +189,46 @@
   </g>
  </g>
  <g id="effect-rule" class="energy-type">
-  <g aria-hidden="true">
-   <use href="#rulePlaque" y="5" fill="#743822" opacity=".19"/>
-   <use href="#rulePlaque" fill="url(#plaquePaper)" stroke="#786967" stroke-width="11" stroke-linejoin="round"/>
-   <g clip-path="url(#plaqueCut)">
-    <use href="#rulePlaque" fill="url(#wavePaper)" opacity=".16"/>
-    <path d="M375 1160H547C478 1187 524 1280 450 1325H366Z" fill="url(#fireEnamel)"/>
-    <path d="M365 1320C454 1309 455 1287 488 1253Q454 1313 407 1329Z" fill="#f36a35" opacity=".75"/>
-    <path d="M379 1316Q443 1303 469 1276Q432 1326 382 1327Z" fill="#ffcf82"/>
-    <path d="M420 1217Q439 1162 527 1170Q452 1175 420 1217Z" fill="#ffdc9d"/>
-    <path d="M425 1322C502 1308 462 1191 547 1166C480 1197 516 1303 435 1325Z" fill="url(#plaqueSilver)"/>
-    <use href="#seal" transform="translate(448 1237) scale(.374) translate(-130 -115)" fill="#fff4cb"/>
-    <path d="M816 1319Q883 1312 909 1225L941 1187V1328Z" fill="#c32f20"/>
-    <path d="M795 1320Q874 1312 901 1256Q880 1319 795 1320Z" fill="#ffcf82"/>
-    <path d="M499 1181H918M475 1305H840" fill="none" stroke="#ac734c" opacity=".56" stroke-width="1.7"/>
-   </g>
-   <use href="#rulePlaque" fill="none" stroke="url(#plaqueSilver)" stroke-width="7.7" stroke-linejoin="round"/>
-  </g>
-  <text x="699" y="1232" text-anchor="middle" fill="#402827" font-size="36" letter-spacing=".45" stroke="#402827" stroke-width=".55"><tspan>每张效果卡一回合仅能</tspan><tspan x="693" dy="46">使用<tspan class="limit-count" font-weight="700">一次</tspan>这样的效果。</tspan></text>
+ <defs>
+  <!-- The same printed stock for all standard effect cards, independent of the art. -->
+  <path id="stockRail" d="M477 1177H889C925 1177 950 1196 950 1225C950 1260 914 1321 852 1321H439C403 1321 379 1300 379 1271C379 1235 414 1177 477 1177Z"/>
+  <path id="ruleInset" d="M481 1183H880C906 1183 924 1201 924 1226C924 1266 888 1315 848 1315H447C422 1315 405 1297 405 1271C405 1231 440 1183 481 1183Z"/>
+  <linearGradient id="silverRoll" x1=".53" y1=".02" x2=".54" y2="1">
+   <stop stop-color="#99948e"/><stop offset=".055" stop-color="#e9e9e6"/>
+   <stop offset=".16" stop-color="#bbbfc3"/><stop offset=".32" stop-color="#f6f5f1"/>
+   <stop offset=".43" stop-color="#fffef8"/><stop offset=".51" stop-color="#e8e8e5"/>
+   <stop offset=".67" stop-color="#97989c"/><stop offset=".83" stop-color="#727278"/>
+   <stop offset=".95" stop-color="#bab8b5"/><stop offset="1" stop-color="#fcfaf4"/>
+  </linearGradient>
+  <linearGradient id="insetBevel" x1=".48" y1="0" x2=".52" y2="1">
+   <stop stop-color="#746052"/><stop offset=".22" stop-color="#8c7562"/>
+   <stop offset=".56" stop-color="#c4af99"/><stop offset=".82" stop-color="#fff9ec"/>
+   <stop offset="1" stop-color="#fffef6"/>
+  </linearGradient>
+  <linearGradient id="honeyEnamel" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#d58641"/><stop offset=".055" stop-color="#efac64"/>
+   <stop offset=".23" stop-color="#ffca8b"/><stop offset=".46" stop-color="#ffe2b9"/>
+   <stop offset=".55" stop-color="#ffdeb0"/><stop offset=".76" stop-color="#ffbd75"/>
+   <stop offset=".94" stop-color="#f28e35"/><stop offset="1" stop-color="#d7752d"/>
+  </linearGradient>
+  <linearGradient id="glazeSides">
+   <stop stop-color="#994319" stop-opacity=".13"/><stop offset=".12" stop-color="#fff6cf" stop-opacity=".06"/>
+   <stop offset=".46" stop-color="#fff7e5" stop-opacity=".16"/><stop offset=".85" stop-color="#fff6d3" stop-opacity=".06"/>
+   <stop offset="1" stop-color="#ad4718" stop-opacity=".13"/>
+  </linearGradient>
+ </defs>
+ <g aria-hidden="true">
+  <use href="#stockRail" y="5" fill="#864b20" opacity=".12"/>
+  <use href="#stockRail" y="2.5" fill="#864b20" opacity=".21"/>
+  <use href="#stockRail" fill="url(#silverRoll)" stroke="#a4968c" stroke-width="1.35"/>
+  <path d="M383 1269C384 1239 419 1178 478 1178H886Q937 1178 946 1213Q933 1181 886 1181H480C423 1181 387 1243 383 1269Z" fill="#fffef6" opacity=".94"/>
+  <path d="M947 1220C953 1260 913 1320 851 1320H444Q392 1320 383 1283Q399 1317 444 1317H852C905 1317 941 1265 947 1220Z" fill="#64656c" opacity=".66"/>
+  <use href="#ruleInset" fill="url(#honeyEnamel)" stroke="url(#insetBevel)" stroke-width="4.3"/>
+  <use href="#ruleInset" fill="url(#glazeSides)"/>
+  <path d="M414 1243Q437 1185 482 1186H877Q904 1186 914 1206Q900 1189 876 1189H483Q441 1189 414 1243Z" fill="#fff5d6" opacity=".58"/>
  </g>
+ <text x="670" y="1238" text-anchor="middle" fill="#352218" font-size="36" letter-spacing=".74" stroke="#352218" stroke-width=".43"><tspan>每张效果卡一回合仅能</tspan><tspan x="667" dy="46">使用<tspan class="limit-count" font-weight="700">一次</tspan>这样的效果。</tspan></text>
+</g>
  <g class="edition" transform="translate(12 21) scale(.976)" fill="#42252a" font-family="Inter, sans-serif">
   <g aria-label="INUKASA" transform="translate(58.25 1222.6) scale(0.02953681) translate(60 90)">
     <path d="M0.0 700.0L232.0 0.0L336.0 0.0L104.0 700.0Z" />
